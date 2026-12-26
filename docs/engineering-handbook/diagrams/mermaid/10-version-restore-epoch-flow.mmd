@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant UI as VersionViewer.js
+    participant Route as versionRoutes.js
+    participant Lock as withLock + fencing
+    participant Collab as collabService.js
+    participant DB as MongoDB
+    participant Peers as All Connected Clients
+
+    UI->>Route: POST /documents/:id/versions/:n/restore
+    Route->>Lock: withLock(docId)
+    Lock->>Collab: flushLocked(docId) (materialize pending updates)
+    Lock->>Lock: assertHolder(epoch, restore-claim)
+    Lock->>DB: autoSnapshot(pre-restore)
+    Lock->>DB: fencing.guardedUpdate($inc restoreCount, content)
+    Note over DB: Atomic commit point: epoch changes N -> N+1
+    Lock->>DB: createVersion(kind: "restore", restoredFrom: n)
+    Lock->>Collab: startEpochLocked(docId, newEpoch)
+    Collab->>DB: CollabUpdate.deleteMany({ epoch < newEpoch })
+    Route-->>Peers: io.to(docId).emit("document-restored", { restoreCount })
+    Peers->>Peers: handleEpochChange() -> stash unsaved draft -> session.reset(newEpoch)
+    Peers->>Route: Re-sync on fresh Y.Doc in new epoch

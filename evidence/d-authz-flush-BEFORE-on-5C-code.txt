@@ -1,0 +1,5 @@
+authorize-before-flush test on Phase 5C code:
+not ok 1 - authorization happens BEFORE any flush work ...
+    a refused request still caused flush work
+# pass 1
+# fail 1 (metrics-token test passed: functional behaviour unchanged)

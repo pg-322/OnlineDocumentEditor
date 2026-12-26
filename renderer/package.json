@@ -1,0 +1,13 @@
+{
+  "name": "ode-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated PDF renderer service (Chromium via puppeteer-core). No other dependencies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.16.0"
+  }
+}

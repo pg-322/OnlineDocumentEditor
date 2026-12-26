@@ -1,0 +1,13 @@
+04:55:29 START b3-mixed25-r1
+04:56:49 END b3-mixed25-r1 rc=0
+04:56:54 START d-mixed25-r1
+04:58:06 END d-mixed25-r1 rc=0
+04:58:11 START b3-mixed25-r2
+04:59:23 END b3-mixed25-r2 rc=0
+04:59:28 START d-mixed25-r2
+05:00:40 END d-mixed25-r2 rc=0
+05:00:45 START b3-indep50
+05:02:02 END b3-indep50 rc=0
+05:02:07 START d-indep50
+05:03:24 END d-indep50 rc=0
+05:03:29 DONE

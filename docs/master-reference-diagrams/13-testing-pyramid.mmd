@@ -1,0 +1,8 @@
+flowchart TB
+    L4["E2E & Chaos / Load Verification\nqa/*.js (Playwright 2-instance smokes) + backend/load/failures.js (12 fault scenarios)"]
+    L3["Cluster & HA Integration Tests (18 files)\nbackend/test/integration/*.test.js (Real mongod replset + 3 Redis + 3 Sentinels)"]
+    L2["In-Process API & Socket Tests (13 files)\nbackend/test/*.test.js (node:test + fakeModels + real HTTP/Socket.IO/Yjs)"]
+    L1["Frontend Unit & Component Tests (7 suites)\nfrontend/src/__tests__/*.test.js (Jest + React Testing Library + jsdom)"]
+    CI["GitHub Actions CI (.github/workflows/ci.yml)\nBackend Unit -> Integration (skips=fail) -> Frontend Test+Build -> Docker Compose Smoke"]
+
+    L1 --> L2 --> L3 --> L4 --> CI

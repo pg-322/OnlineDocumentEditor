@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant Q as Quill 2 Editor
+    participant YQ as yQuill + CollabSession
+    participant WS as collaborationSocket.js
+    participant CS as collabService.js
+    participant LK as coordination + fencing
+    participant DB as MongoDB
+
+    Q->>YQ: text-change (source: user)
+    YQ->>YQ: ytext.applyDelta(ops, BINDING)
+    YQ->>YQ: outbox.push(update) -> 30ms batchTimer
+    YQ->>WS: emit("yjs-update", { documentId, epoch, update })
+    WS->>WS: TokenBucket.take() + getDocumentAccess() + canEdit()
+    WS->>CS: applyClientUpdate(docId, epoch, bytes, userId)
+    CS->>LK: withLock -> Redis SET NX PX -> fencing.acquire ($inc collabFence)
+    CS->>CS: loadRoom() (seed seq=1 if empty) + Y.applyUpdate(room.ydoc, bytes)
+    alt Duplicate / no-op update
+      CS->>LK: assertHolder(seq, ack-duplicate, w:majority)
+      CS-->>WS: { ok: true, relay: false, duplicate: true }
+    else New state changes
+      CS->>LK: assertHolder(seq, append-claim, w:1)
+      CS->>DB: CollabUpdate.create({ documentId, epoch, seq, update })
+      CS->>LK: assertHolder(seq, append-commit, w:majority)
+      CS->>CS: scheduleMaterialize (1000ms) + compactLocked if rows >= 100
+      CS-->>WS: { ok: true, relay: true }
+      WS-->>YQ: ack({ ok: true }) & socket.to(docId).emit("yjs-update")
+    end

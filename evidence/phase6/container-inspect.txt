@@ -1,0 +1,8 @@
+ode-backend1-1 user=10001:10001 ro=true capdrop=[ALL] sec=[no-new-privileges:true] mem=805306368 pids=512 nets=ode_default, ports=
+ode-backend2-1 user=10001:10001 ro=true capdrop=[ALL] sec=[no-new-privileges:true] mem=805306368 pids=512 nets=ode_default, ports=
+ode-frontend-1 user=root ro=false capdrop=[] sec=[no-new-privileges:true] mem=0 pids=<nil> nets=ode_default, ports=
+ode-lb-1 user=root ro=false capdrop=<no value> sec=[no-new-privileges:true] mem=0 pids=<no value> nets=ode_default, ports=8080/tcp->0.0.0.0:8080 8081/tcp->0.0.0.0:8081 
+ode-mongo-1 user=root ro=false capdrop=<no value> sec=[no-new-privileges:true] mem=0 pids=<no value> nets=ode_default, ports=27017/tcp->127.0.0.1:27018 
+ode-redis-1 user=root ro=false capdrop=[] sec=[no-new-privileges:true] mem=0 pids=<nil> nets=ode_default, ports=
+ode-render-proxy-1 user=101:101 ro=true capdrop=[ALL] sec=[no-new-privileges:true] mem=134217728 pids=64 nets=ode_default,ode_render, ports=
+ode-renderer-1 user=10001:10001 ro=true capdrop=[ALL] sec=[no-new-privileges:true] mem=805306368 pids=256 nets=ode_render, ports=

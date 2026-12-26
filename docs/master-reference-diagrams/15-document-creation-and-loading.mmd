@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Client as React Client (App.js / TextEditor.js)
+    participant Auth as requireAuth (auth.js)
+    participant Guard as withDocumentAccess (documentAccess.js)
+    participant Collab as collabService.flush()
+    participant Route as documentRoutes.js
+    participant DB as MongoDB
+
+    Client->>Auth: POST /documents { title }
+    Auth->>DB: sessionState()
+    Auth->>Route: Create Document(owner)
+    Route-->>Client: 201 Created -> navigate /documents/:id
+    Client->>Guard: GET /documents/:id
+    Guard->>DB: 1) getDocumentAccess(id, userId, "owner collaborators")
+    Note over Guard,Collab: Unauthorized stranger returns 404 before flush
+    Guard->>Collab: 2) Authorized -> await collab.flush(id) under withLock(id)
+    Collab->>DB: Fold pending CollabUpdate rows into Document.content
+    Guard->>DB: 3) Re-read full Document with latest content
+    Route-->>Client: 200 OK clientView(doc, userId, { role })

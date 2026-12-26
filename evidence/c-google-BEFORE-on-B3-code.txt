@@ -1,0 +1,27 @@
+TAP version 13
+# [dotenv@17.3.1] injecting env (0) from .env -- tip: ⚙️  write to custom object with { processEnv: myObject }
+# Subtest: google sign-in (locally signed ID tokens) and logout across instances
+not ok 1 - google sign-in (locally signed ID tokens) and logout across instances
+  ---
+  duration_ms: 4178.560889
+  type: 'test'
+  location: '/home/claude/verify-b3/backend/test/integration/googleAuth.test.js:26:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot set properties of undefined (setting 'getFederatedSignonCertsAsync')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/home/claude/verify-b3/backend/test/integration/googleAuth.test.js:34:56)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5559.410578

@@ -1,0 +1,11 @@
+flowchart TD
+    SignIn["POST /auth/google (verified ID token + single-use nonce)"] --> CreateS["sessions.create()\n15m Access JWT (in JS memory only)\nSet-Cookie __Secure-ode_rt (Path=/auth, HttpOnly)"]
+    CreateS --> ApiCall["API Call: Authorization Bearer <accessToken>"]
+    ApiCall -->|401 Expired| Refresh["POST /auth/refresh\ncredentials: include + X-ODE-CSRF: 1"]
+    Refresh --> CSRF{"X-ODE-CSRF==1 and\nOrigin allowed?"}
+    CSRF -->|No| Deny403["403 Forbidden"]
+    CSRF -->|Yes| Rotate["Atomic Session.findOneAndUpdate\nMatch _id=sid & refreshHash=sha(secret)\nSet prevHash=refreshHash, refreshHash=sha(next)"]
+    Rotate -->|Matched| IssueNew["Set-Cookie new secret + new 15m Access JWT"]
+    Rotate -->|Not Matched| Grace{"prevHash matched within\nREFRESH_GRACE_MS (10s)?"}
+    Grace -->|Yes (Multi-Tab Race)| Retry409["409 { retry: true } -> Client sleeps 800ms & retries"]
+    Grace -->|No (Token Replayed)| Theft["Session.findOneAndDelete + clearCookie\nio.endUserSessions() -> 401 Session ended"]

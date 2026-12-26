@@ -1,0 +1,13 @@
+unit rc=0 # tests 99 # pass 99 # fail 0 # skipped 0 
+mongo rc=0 # tests 23 # pass 23 # fail 0 # skipped 0 
+versionIndex rc=0 # tests 6 # pass 6 # fail 0 # skipped 0 
+cluster rc=0 # tests 18 # pass 18 # fail 0 # skipped 0 
+observability rc=0 # tests 9 # pass 9 # fail 0 # skipped 0 
+coordination rc=0 # tests 5 # pass 5 # fail 0 # skipped 0 
+listFlush rc=0 # tests 1 # pass 1 # fail 0 # skipped 0 
+fencing rc=0 # tests 5 # pass 5 # fail 0 # skipped 0 
+sentinelPremise rc=0 # tests 1 # pass 1 # fail 0 # skipped 0 
+sentinelClientSupervisor rc=0 # tests 1 # pass 1 # fail 0 # skipped 0 
+replset rc=0 # tests 11 # pass 11 # fail 0 # skipped 0 
+sentinelFailover rc=0 # tests 12 # pass 12 # fail 0 # skipped 0 
+DONE

@@ -1,0 +1,18 @@
+PASS legit render  status=200 bytes=11798
+PASS wrong token -> 401
+PASS hostile:file_img  status=200
+PASS hostile:file_iframe  status=200
+PASS hostile:file_obj  status=200
+PASS hostile:meta_http  status=200
+PASS hostile:localhost  status=200
+PASS hostile:link_css  status=200
+PASS hostile:css_import  status=200
+PASS hostile:script  status=200
+PASS hostile:onerror  status=200
+PASS hostile:meta_refresh  status=200
+PASS hostile:svg_script  status=200
+PASS hostile:form  status=200
+PASS hostile:js_url  status=200
+PASS oversize -> 413
+# pass 16
+# fail 0

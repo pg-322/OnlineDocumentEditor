@@ -1,0 +1,95 @@
+{
+  "topology": {
+    "redis": "redis-server (see redisVersion): 1 primary + 2 replicas + 3 sentinels, requirepass on data nodes and sentinels, AOF appendfsync always",
+    "mongo": "3 x mongod (replica set rs0)",
+    "backends": 3,
+    "redisNodePorts": [
+      42073,
+      39079,
+      43409
+    ],
+    "sentinelPorts": [
+      41965,
+      42571,
+      37875
+    ],
+    "initialPrimaryPort": 42073
+  },
+  "failovers": [
+    {
+      "label": "primary SIGKILL with three backends attached",
+      "killedPort": 42073,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 43409,
+      "promotionMs": 2255,
+      "switchMasterLines": 3,
+      "sentinelLog": [
+        "s0: 05 Nov 2026 19:35:43.711 # +sdown master mymaster 127.0.0.1 42073",
+        "s0: 05 Nov 2026 19:35:43.766 # +odown master mymaster 127.0.0.1 42073 #quorum 3/2",
+        "s0: 05 Nov 2026 19:35:44.839 # +switch-master mymaster 127.0.0.1 42073 127.0.0.1 43409",
+        "s1: 05 Nov 2026 19:35:43.638 # +sdown master mymaster 127.0.0.1 42073",
+        "s1: 05 Nov 2026 19:35:44.724 # +odown master mymaster 127.0.0.1 42073 #quorum 3/2",
+        "s1: 05 Nov 2026 19:35:44.838 # +switch-master mymaster 127.0.0.1 42073 127.0.0.1 43409",
+        "s2: 05 Nov 2026 19:35:43.675 # +sdown master mymaster 127.0.0.1 42073",
+        "s2: 05 Nov 2026 19:35:43.747 # +odown master mymaster 127.0.0.1 42073 #quorum 2/2",
+        "s2: 05 Nov 2026 19:35:43.804 # +elected-leader master mymaster 127.0.0.1 42073",
+        "s2: 05 Nov 2026 19:35:43.871 * +failover-state-send-slaveof-noone slave 127.0.0.1:43409 127.0.0.1 43409 @ mymaster 127.0.0.1 42073",
+        "s2: 05 Nov 2026 19:35:44.769 # +promoted-slave slave 127.0.0.1:43409 127.0.0.1 43409 @ mymaster 127.0.0.1 42073",
+        "s2: 05 Nov 2026 19:35:45.911 # +switch-master mymaster 127.0.0.1 42073 127.0.0.1 43409"
+      ]
+    }
+  ],
+  "steps": {
+    "normal": "3 clients on 3 instances converged",
+    "fenceNeverDecreasedAcrossSamples": true
+  },
+  "fenceTimelines": {
+    "6aecda8e5f9f756def3590fc": [
+      0,
+      2,
+      6,
+      7,
+      8
+    ],
+    "6aecda8e5f9f756def35910c": [
+      0,
+      3,
+      4,
+      5
+    ],
+    "6aecdac45f9f756def359327": [
+      0,
+      3,
+      4
+    ],
+    "6aecdaf05f9f756def3594e6": [
+      0
+    ],
+    "6aecdb045f9f756def3595b7": [
+      2,
+      6
+    ],
+    "6aecdb045f9f756def3595cc": [
+      1
+    ],
+    "6aecdb045f9f756def3595da": [
+      0
+    ],
+    "6aecdb045f9f756def3595e7": [
+      0
+    ],
+    "6aecdb045f9f756def3595f5": [
+      0
+    ],
+    "6aecdb045f9f756def359602": [
+      2
+    ]
+  },
+  "backendWarnErrorLogLines": {
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": []
+  }
+}

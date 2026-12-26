@@ -1,0 +1,20 @@
+PASS  HA stack healthy before the test
+PASS  create document
+PASS  share with editor  status=200
+PASS  checkpoint created  status=201
+PASS  restore to checkpoint (epoch bump)  status=201
+PASS  comment created  status=201
+PASS  baseline acknowledged writes
+FAIL  harness error: Error: Command failed: docker compose exec -T undefined /opt/node22/bin/node -e "const m=require('mongoose');const D=require('/app/src/models/Document'),V=require('/app/src/models/Version'),C=require('/app/src/models/Comment');(async()=>{await m.connect(process.env.MONGO_URI);const d=await D.findById('6af69a972bcb0ff6c9d70d74').lean();const v=(await V.find({documentId:d._id}).select('versionNumber').lean()).map(x=>x.versionNumber);const c=await C.countDocuments({documentId:d._id});console.log(JSON.stringify({owner:String(d.owner),collabs:(d.collaborators||[]).map(x=>[String(x.userId),x.role]),restore:d.restoreCount||0,fence:d.collabFence||0,head:d.collabHeadSeq||0,versions:v,comments:c}));process.exit(0)})()"
+service "undefined" is not running
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execSync (node:child_process:988:15)
+    at sh (/home/claude/p6/qa/ha-resilience.js:7:19)
+    at inB (/home/claude/p6/qa/ha-resilience.js:29:24)
+    at dbState (/home/claude/p6/qa/ha-resilience.js:30:69)
+    at /home/claude/p6/qa/ha-resilience.js:51:14
+# pass 7
+# fail 1

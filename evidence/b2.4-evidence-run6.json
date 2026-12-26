@@ -1,0 +1,256 @@
+{
+  "topology": {
+    "redis": "redis-server (see redisVersion): 1 primary + 2 replicas + 3 sentinels, requirepass on data nodes and sentinels, AOF appendfsync always",
+    "mongo": "3 x mongod (replica set rs0)",
+    "backends": 3,
+    "redisNodePorts": [
+      38793,
+      34609,
+      33939
+    ],
+    "sentinelPorts": [
+      44189,
+      45167,
+      33201
+    ],
+    "initialPrimaryPort": 38793
+  },
+  "failovers": [
+    {
+      "label": "primary SIGKILL with three backends attached",
+      "killedPort": 38793,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 34609,
+      "promotionMs": 2351,
+      "switchMasterLines": 3,
+      "sentinelLog": [
+        "s0: 05 Nov 2026 19:33:40.288 # +sdown master mymaster 127.0.0.1 38793",
+        "s0: 05 Nov 2026 19:33:40.360 # +odown master mymaster 127.0.0.1 38793 #quorum 3/2",
+        "s0: 05 Nov 2026 19:33:40.421 # +elected-leader master mymaster 127.0.0.1 38793",
+        "s0: 05 Nov 2026 19:33:40.473 * +failover-state-send-slaveof-noone slave 127.0.0.1:34609 127.0.0.1 34609 @ mymaster 127.0.0.1 38793",
+        "s0: 05 Nov 2026 19:33:41.389 # +promoted-slave slave 127.0.0.1:34609 127.0.0.1 34609 @ mymaster 127.0.0.1 38793",
+        "s0: 05 Nov 2026 19:33:42.494 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 34609",
+        "s1: 05 Nov 2026 19:33:40.193 # +sdown master mymaster 127.0.0.1 38793",
+        "s1: 05 Nov 2026 19:33:41.288 # +odown master mymaster 127.0.0.1 38793 #quorum 3/2",
+        "s1: 05 Nov 2026 19:33:41.459 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 34609",
+        "s2: 05 Nov 2026 19:33:40.288 # +sdown master mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:33:40.371 # +odown master mymaster 127.0.0.1 38793 #quorum 2/2",
+        "s2: 05 Nov 2026 19:33:41.458 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 34609"
+      ]
+    },
+    {
+      "label": "failover between an update and its retry",
+      "killedPort": 38793,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 33939,
+      "promotionMs": 2362,
+      "switchMasterLines": 3,
+      "sentinelLog": [
+        "s1: 05 Nov 2026 19:33:55.540 # +odown master mymaster 127.0.0.1 34609 #quorum 3/2",
+        "s1: 05 Nov 2026 19:33:55.581 # +switch-master mymaster 127.0.0.1 34609 127.0.0.1 38793",
+        "s1: 05 Nov 2026 19:34:14.535 # +sdown master mymaster 127.0.0.1 38793",
+        "s1: 05 Nov 2026 19:34:14.620 # +odown master mymaster 127.0.0.1 38793 #quorum 3/2",
+        "s1: 05 Nov 2026 19:34:15.691 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 33939",
+        "s2: 05 Nov 2026 19:33:40.288 # +sdown master mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:33:40.371 # +odown master mymaster 127.0.0.1 38793 #quorum 2/2",
+        "s2: 05 Nov 2026 19:33:41.458 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 34609",
+        "s2: 05 Nov 2026 19:33:54.475 # +sdown master mymaster 127.0.0.1 34609",
+        "s2: 05 Nov 2026 19:33:54.528 # +odown master mymaster 127.0.0.1 34609 #quorum 3/2",
+        "s2: 05 Nov 2026 19:33:55.581 # +switch-master mymaster 127.0.0.1 34609 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:14.448 # +sdown master mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:15.529 # +odown master mymaster 127.0.0.1 38793 #quorum 3/2",
+        "s2: 05 Nov 2026 19:34:15.690 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 33939"
+      ]
+    },
+    {
+      "label": "failover between lock acquisitions",
+      "killedPort": 33939,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 38793,
+      "promotionMs": 1747,
+      "switchMasterLines": 3,
+      "sentinelLog": [
+        "s1: 05 Nov 2026 19:34:28.908 # +promoted-slave slave 127.0.0.1:38793 127.0.0.1 38793 @ mymaster 127.0.0.1 33939",
+        "s1: 05 Nov 2026 19:34:29.512 # +switch-master mymaster 127.0.0.1 33939 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:33:40.288 # +sdown master mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:33:40.371 # +odown master mymaster 127.0.0.1 38793 #quorum 2/2",
+        "s2: 05 Nov 2026 19:33:41.458 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 34609",
+        "s2: 05 Nov 2026 19:33:54.475 # +sdown master mymaster 127.0.0.1 34609",
+        "s2: 05 Nov 2026 19:33:54.528 # +odown master mymaster 127.0.0.1 34609 #quorum 3/2",
+        "s2: 05 Nov 2026 19:33:55.581 # +switch-master mymaster 127.0.0.1 34609 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:14.448 # +sdown master mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:15.529 # +odown master mymaster 127.0.0.1 38793 #quorum 3/2",
+        "s2: 05 Nov 2026 19:34:15.690 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 33939",
+        "s2: 05 Nov 2026 19:34:28.328 # +sdown master mymaster 127.0.0.1 33939",
+        "s2: 05 Nov 2026 19:34:28.389 # +odown master mymaster 127.0.0.1 33939 #quorum 2/2",
+        "s2: 05 Nov 2026 19:34:28.971 # +switch-master mymaster 127.0.0.1 33939 127.0.0.1 38793"
+      ]
+    },
+    {
+      "label": "failover with only two Sentinels",
+      "killedPort": 38793,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 33939,
+      "promotionMs": 2255,
+      "switchMasterLines": 2,
+      "sentinelLog": [
+        "s2: 05 Nov 2026 19:33:54.528 # +odown master mymaster 127.0.0.1 34609 #quorum 3/2",
+        "s2: 05 Nov 2026 19:33:55.581 # +switch-master mymaster 127.0.0.1 34609 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:14.448 # +sdown master mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:15.529 # +odown master mymaster 127.0.0.1 38793 #quorum 3/2",
+        "s2: 05 Nov 2026 19:34:15.690 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 33939",
+        "s2: 05 Nov 2026 19:34:28.328 # +sdown master mymaster 127.0.0.1 33939",
+        "s2: 05 Nov 2026 19:34:28.389 # +odown master mymaster 127.0.0.1 33939 #quorum 2/2",
+        "s2: 05 Nov 2026 19:34:28.971 # +switch-master mymaster 127.0.0.1 33939 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:42.661 # +sdown master mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:42.714 # +odown master mymaster 127.0.0.1 38793 #quorum 2/2",
+        "s2: 05 Nov 2026 19:34:42.783 # +elected-leader master mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:42.845 * +failover-state-send-slaveof-noone slave 127.0.0.1:33939 127.0.0.1 33939 @ mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:43.741 # +promoted-slave slave 127.0.0.1:33939 127.0.0.1 33939 @ mymaster 127.0.0.1 38793",
+        "s2: 05 Nov 2026 19:34:44.859 # +switch-master mymaster 127.0.0.1 38793 127.0.0.1 33939"
+      ]
+    }
+  ],
+  "steps": {
+    "normal": "3 clients on 3 instances converged",
+    "failoverAndRecovery": {
+      "promotedPort": 34609,
+      "afterPromotionEditAcknowledged": true
+    },
+    "lostLockKey": {
+      "fenceHeldByStaleHolder": 3,
+      "fenceAfterNewOwner": 4,
+      "lockKeyOnPrimaryBefore": true,
+      "replicasThatAckedLock": 0,
+      "lockKeyOnPromotedPrimary": null,
+      "staleAck": {
+        "ok": false,
+        "code": "persist",
+        "error": "The server could not store this change"
+      },
+      "promotedPort": 38793
+    },
+    "staleMaterialize": "restored content preserved",
+    "staleRestore": {
+      "staleStatus": 409,
+      "epoch": 1
+    },
+    "duplicates": {
+      "rowsStored": 2
+    },
+    "fenceMonotonic": {
+      "beforeFailover": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "afterFailover": 14
+    },
+    "termination": {
+      "sigtermExitCode": 0,
+      "killedInstance1Signal": "SIGKILL",
+      "restarted": true
+    },
+    "sentinelRestart": {
+      "failoverWithTwoSentinelsPromotedPort": 33939
+    },
+    "failClosed": {
+      "readyDuringOutage": 503,
+      "ackDuringOutage": {
+        "ok": false,
+        "code": "error",
+        "error": "Update failed"
+      },
+      "newInstanceExit": {
+        "code": 1,
+        "signal": null
+      }
+    },
+    "fenceNeverDecreasedAcrossSamples": true
+  },
+  "fenceTimelines": {
+    "6aecda12cb9427429168a089": [
+      0,
+      1,
+      5,
+      6,
+      7,
+      8,
+      10
+    ],
+    "6aecda12cb9427429168a09a": [
+      0,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "6aecda20cb9427429168a12e": [
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "6aecda2fcb9427429168a1d7": [
+      0,
+      3,
+      4,
+      5,
+      7,
+      8
+    ],
+    "6aecda33cb9427429168a20b": [
+      3,
+      6,
+      8
+    ],
+    "6aecda35cb9427429168a22f": [
+      5,
+      6,
+      8,
+      9
+    ],
+    "6aecda42cb9427429168a2c5": [
+      1,
+      4,
+      8,
+      12,
+      14
+    ],
+    "6aecda4fcb9427429168a36b": [
+      0,
+      4,
+      7,
+      8,
+      9,
+      11,
+      12
+    ],
+    "6aecda51cb9427429168a38d": [
+      1,
+      2,
+      4
+    ],
+    "6aecda5fcb9427429168a427": [
+      0,
+      2,
+      4,
+      5
+    ]
+  },
+  "backendWarnErrorLogLines": {
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": []
+  }
+}

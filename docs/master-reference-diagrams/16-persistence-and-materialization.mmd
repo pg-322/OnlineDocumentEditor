@@ -1,0 +1,9 @@
+flowchart LR
+    Apply["Y.applyUpdate(room.ydoc)"] --> Claim["assertHolder(append-claim, w:1)"]
+    Claim --> Row["CollabUpdate.create(docId, epoch, seq)"]
+    Row --> Commit["assertHolder(append-commit, w:majority) -> ACK"]
+    Commit --> Lazy["scheduleMaterialize (1000ms)"]
+    Sync["GET / Export / Duplicate"] --> Flush["collab.flush(docId)"]
+    Lazy --> Mat["materialize(room) -> Document.content + collabMaterializedSeq"]
+    Flush --> Mat
+    Row -->|rows >= 100| Compact["Y.mergeUpdates -> create merged row -> delete old rows"]

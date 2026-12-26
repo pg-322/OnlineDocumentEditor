@@ -1,0 +1,204 @@
+/* ---- Dialog ------------------------------------------------------------ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  animation: fade 0.14s ease-out;
+}
+.dialog {
+  width: 100%;
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  animation: pop 0.16s var(--ease);
+}
+.dialogHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 4px 20px;
+}
+.dialogHeader h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.dialogBody {
+  padding: 8px 20px 16px;
+  overflow: auto;
+}
+.dialogFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--border);
+}
+.confirmText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+}
+
+/* ---- Menu -------------------------------------------------------------- */
+.menuWrap {
+  position: relative;
+  display: inline-flex;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 900;
+  min-width: 220px;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  background: var(--bg-elevated);
+  border-radius: 10px;
+  box-shadow: var(--shadow-menu);
+  animation: pop 0.12s var(--ease);
+}
+.menuRight {
+  right: 0;
+}
+.menuLeft {
+  left: 0;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 10px 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  font-size: 13px;
+}
+.menuItem:hover:not(:disabled),
+.menuItem:focus-visible {
+  background: var(--accent);
+  color: #fff;
+  outline: none;
+}
+.menuItem:disabled {
+  color: var(--text-tertiary);
+}
+.menuDanger {
+  color: var(--danger);
+}
+.menuIcon {
+  display: inline-flex;
+  width: 16px;
+  color: var(--text-secondary);
+}
+.menuItem:hover:not(:disabled) .menuIcon,
+.menuItem:focus-visible .menuIcon {
+  color: #fff;
+}
+.menuLabel {
+  flex: 1;
+}
+.menuCheck {
+  font-size: 12px;
+}
+.menuSep {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--border);
+}
+.menuHeading {
+  padding: 6px 10px 3px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.kbd {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.menuItem:hover .kbd,
+.menuItem:focus-visible .kbd {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ---- Avatar ------------------------------------------------------------ */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 600;
+  overflow: hidden;
+  user-select: none;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- Toasts ------------------------------------------------------------ */
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 260px;
+  max-width: 420px;
+  padding: 10px 8px 10px 14px;
+  background: var(--bg-elevated);
+  border-radius: 10px;
+  box-shadow: var(--shadow-menu);
+  font-size: 13px;
+  pointer-events: auto;
+  animation: pop 0.18s var(--ease);
+}
+.toast span {
+  flex: 1;
+}
+.toast_success svg {
+  color: var(--success);
+}
+.toast_error svg {
+  color: var(--danger);
+}
+.toast_info svg {
+  color: var(--accent);
+}

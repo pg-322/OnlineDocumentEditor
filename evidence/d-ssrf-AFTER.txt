@@ -1,0 +1,9 @@
+ok 1 - formatting survives: headings, inline styles, links, nested + ordered + task lists, quote, code, image, unsupported embeds are named not dropped
+ok 2 - a long document paginates without losing or clipping content
+ok 3 - an empty document exports a valid PDF that says so; a title-only doc keeps its title
+ok 4 - permissions: stranger and anonymous are refused, a viewer may export, nothing is generated for the refused
+ok 5 - export failure is a clean JSON error, concurrent exports are bounded, and the service recovers
+ok 6 - SECURITY (5D): document content cannot make the renderer fetch URLs (SSRF); remote images are named, script never runs
+# pass 6
+# fail 0
+# skipped 0

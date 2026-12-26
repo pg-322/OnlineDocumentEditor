@@ -1,0 +1,6 @@
+b3-indep50         ops/s  48.8 fail 0 ack p50/p95/p99 74/259/593 | REST - | beCPU mean(sum) 52% rssMax 190 mongodCPUsum 84% load1 5.7 | missing/dup/div 0 0 0
+b3-mixed25-r1      ops/s  11.9 fail 0 ack p50/p95/p99 34/120/625 | REST 6.3/s p50/p95/p99 35/111/235 | beCPU mean(sum) 31% rssMax 168 mongodCPUsum 46% load1 2.6 | missing/dup/div 0 0 0
+b3-mixed25-r2      ops/s  11.7 fail 0 ack p50/p95/p99 33/112/504 | REST 6.3/s p50/p95/p99 34/106/157 | beCPU mean(sum) 30% rssMax 167 mongodCPUsum 44% load1 1.6 | missing/dup/div 0 0 0
+d-indep50          ops/s  49.5 fail 0 ack p50/p95/p99 62/247/544 | REST - | beCPU mean(sum) 52% rssMax 175 mongodCPUsum 92% load1 6.4 | missing/dup/div 0 0 0
+d-mixed25-r1       ops/s  11.8 fail 0 ack p50/p95/p99 34/134/694 | REST 6.7/s p50/p95/p99 41/151/214 | beCPU mean(sum) 31% rssMax 158 mongodCPUsum 49% load1 2 | missing/dup/div 0 0 0
+d-mixed25-r2       ops/s  11.9 fail 0 ack p50/p95/p99 31/118/612 | REST 6.4/s p50/p95/p99 35/88/161 | beCPU mean(sum) 28% rssMax 158 mongodCPUsum 43% load1 1.8 | missing/dup/div 0 0 0

@@ -1,0 +1,5 @@
+socket connect limiter behind a trusted proxy, run on Phase 5C code:
+not ok 9 - SECURITY (5D): ... 
+    distinct end users behind the proxy were throttled as one client
+# pass 8
+# fail 1

@@ -1,0 +1,75 @@
+# High-availability overlay (Phase 6). Use WITH the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.ha.yml up -d
+# Replaces the standalone `mongo` and `redis` (moved to the `standalone` profile, so they do not start) by:
+#   * MongoDB: 3-member replica set `rs0` with keyFile internal auth (mongo1 bootstraps the set + users through its healthcheck: deploy/ha/mongo-ha-init.js)
+#   * Redis: primary `redis1` + replicas `redis2`/`redis3`, three Sentinels (quorum 2), password auth everywhere
+# Nothing here publishes a port; only the existing `lb` does. Backends use w:"majority" journaled writes (unchanged), Sentinel-aware Redis clients and
+# the fencing/epoch logic exactly as in the Phase 5 process-level HA tests. READINESS: backends are healthy only when /ready is 200
+# (Mongo primary reachable AND Redis coordination via Sentinel up), not merely when the process runs.
+# SECRETS: generate the replica-set keyfile once:  openssl rand -base64 756 > deploy/ha/mongo-keyfile  (git-ignored; never commit)
+# Required extra .env: REDIS_SENTINEL_PASSWORD (any strong value).
+x-mongo: &mongo
+  image: mongo:7.0
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["./deploy/ha:/ha:ro"]
+  environment: &mongo-env
+    MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+    MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?}
+    MONGO_DB: ${MONGO_DB:-online-document-editor}
+  entrypoint: ["sh", "-c", "cp /ha/mongo-keyfile /data/keyfile && chmod 400 /data/keyfile && chown mongodb:mongodb /data/keyfile && exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /data/keyfile --bind_ip_all --wiredTigerCacheSizeGB 0.5"]
+x-redis: &redis
+  image: redis:7.2-alpine
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["./deploy/ha:/ha:ro"]
+  environment: &redis-env
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    REDIS_SENTINEL_PASSWORD: ${REDIS_SENTINEL_PASSWORD:?REDIS_SENTINEL_PASSWORD must be set in .env}
+  healthcheck: { test: ["CMD-SHELL", "test \"$$(redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping)\" = PONG"], interval: 5s, timeout: 3s, retries: 12 }
+x-sentinel: &sentinel
+  <<: *redis
+  healthcheck: { test: ["CMD-SHELL", "test \"$$(redis-cli -p 26379 -a \"$$REDIS_SENTINEL_PASSWORD\" --no-auth-warning ping)\" = PONG"], interval: 5s, timeout: 3s, retries: 12 }
+  entrypoint: ["sh", "/ha/sentinel.sh"]
+x-backend-ha: &backend-ha
+  MONGO_URI: mongodb://${MONGO_APP_USER:-ode_app}:${MONGO_APP_PASSWORD}@mongo1:27017,mongo2:27017,mongo3:27017/${MONGO_DB:-online-document-editor}?replicaSet=rs0&authSource=${MONGO_DB:-online-document-editor}
+  REDIS_URL: !reset null
+  REDIS_SENTINELS: sentinel1:26379,sentinel2:26379,sentinel3:26379
+  REDIS_SENTINEL_NAME: mymaster
+  REDIS_PASSWORD: ${REDIS_PASSWORD}
+  REDIS_SENTINEL_PASSWORD: ${REDIS_SENTINEL_PASSWORD:?}
+services:
+  mongo: { profiles: ["standalone"] }
+  redis: { profiles: ["standalone"] }
+  mongo1:
+    <<: *mongo
+    volumes: ["./deploy/ha:/ha:ro", "mongo1-data:/data/db"]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--file", "/ha/mongo-ha-init.js"], interval: 5s, timeout: 30s, retries: 24, start_period: 15s }
+    depends_on: { mongo2: { condition: service_started }, mongo3: { condition: service_started } }
+  mongo2: { <<: *mongo, volumes: ["./deploy/ha:/ha:ro", "mongo2-data:/data/db"] }
+  mongo3: { <<: *mongo, volumes: ["./deploy/ha:/ha:ro", "mongo3-data:/data/db"] }
+  redis1: { <<: *redis, environment: { <<: *redis-env, ANNOUNCE_HOST: redis1 }, entrypoint: ["sh", "/ha/redis-node.sh", "primary"], volumes: ["./deploy/ha:/ha:ro", "redis1-data:/data"] }
+  redis2: { <<: *redis, environment: { <<: *redis-env, ANNOUNCE_HOST: redis2 }, entrypoint: ["sh", "/ha/redis-node.sh", "replica", "redis1"], volumes: ["./deploy/ha:/ha:ro", "redis2-data:/data"], depends_on: { redis1: { condition: service_healthy } } }
+  redis3: { <<: *redis, environment: { <<: *redis-env, ANNOUNCE_HOST: redis3 }, entrypoint: ["sh", "/ha/redis-node.sh", "replica", "redis1"], volumes: ["./deploy/ha:/ha:ro", "redis3-data:/data"], depends_on: { redis1: { condition: service_healthy } } }
+  sentinel1: { <<: *sentinel, volumes: ["./deploy/ha:/ha:ro", "sentinel1-data:/data"], depends_on: { redis1: { condition: service_healthy } } }
+  sentinel2: { <<: *sentinel, volumes: ["./deploy/ha:/ha:ro", "sentinel2-data:/data"], depends_on: { redis1: { condition: service_healthy } } }
+  sentinel3: { <<: *sentinel, volumes: ["./deploy/ha:/ha:ro", "sentinel3-data:/data"], depends_on: { redis1: { condition: service_healthy } } }
+  backend1:
+    environment: *backend-ha
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 10s, timeout: 3s, retries: 3, start_period: 40s }   # readiness (Mongo primary + Sentinel coordination), not liveness
+    depends_on: !override
+      render-proxy: { condition: service_healthy }
+      mongo1: { condition: service_healthy }
+      sentinel1: { condition: service_healthy }
+      sentinel2: { condition: service_healthy }
+      sentinel3: { condition: service_healthy }
+  backend2:
+    environment: *backend-ha
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 10s, timeout: 3s, retries: 3, start_period: 40s }   # readiness (Mongo primary + Sentinel coordination), not liveness
+    depends_on: !override
+      render-proxy: { condition: service_healthy }
+      mongo1: { condition: service_healthy }
+      sentinel1: { condition: service_healthy }
+      sentinel2: { condition: service_healthy }
+      sentinel3: { condition: service_healthy }
+volumes: { mongo1-data: {}, mongo2-data: {}, mongo3-data: {}, redis1-data: {}, redis2-data: {}, redis3-data: {}, sentinel1-data: {}, sentinel2-data: {}, sentinel3-data: {} }

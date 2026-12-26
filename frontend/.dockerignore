@@ -1,0 +1,10 @@
+node_modules
+build
+build-cluster-*
+.env
+.env.*
+!.env.example
+*.log
+coverage
+Dockerfile
+.dockerignore

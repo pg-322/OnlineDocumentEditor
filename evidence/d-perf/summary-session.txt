@@ -1,0 +1,12 @@
+== session-b3
+GET /documents/:id (auth + access)   p50 11.14 p95 15.69 p99 21.93 mean 11.62 mongo q/cmd/getmore per req 3 5.03 4
+GET /documents (auth + list)         p50 3.61 p95 5.7 p99 9.56 mean 3.97 mongo q/cmd/getmore per req 2 0.01 0
+GET /health (no auth)                p50 0.95 p95 1.72 p99 5.32 mean 1.12 mongo q/cmd/getmore per req 0 0 0
+== session-d
+GET /documents/:id (auth + access)   p50 12.42 p95 17.93 p99 22.82 mean 13.05 mongo q/cmd/getmore per req 5 5.03 4
+GET /documents (auth + list)         p50 4.11 p95 6.41 p99 12.02 mean 4.49 mongo q/cmd/getmore per req 3 0.01 0
+GET /health (no auth)                p50 0.91 p95 1.48 p99 5.83 mean 1.07 mongo q/cmd/getmore per req 0 0 0
+== session-d2
+GET /documents/:id (auth + access)   p50 12.92 p95 17.68 p99 26.88 mean 13.49 mongo q/cmd/getmore per req 2.77 2.65 1
+GET /documents (auth + list)         p50 4.17 p95 6.51 p99 11.03 mean 4.53 mongo q/cmd/getmore per req 3 0.02 0
+GET /health (no auth)                p50 1 p95 1.68 p99 6.05 mean 1.17 mongo q/cmd/getmore per req 0 0.01 0

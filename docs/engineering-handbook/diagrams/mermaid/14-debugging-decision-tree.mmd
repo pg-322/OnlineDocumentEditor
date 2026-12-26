@@ -1,0 +1,12 @@
+flowchart TD
+    Start["Incident or Bug Symptom"] --> Q1{"Login button blank\nor sign-in fails?"}
+    Q1 -->|Yes| A1["Check REACT_APP_GOOGLE_CLIENT_ID,\nAdBlocker/Brave Shields, Authorized Origins,\nand backend GOOGLE_NONCE / CLIENT_ORIGIN"]
+    Q1 -->|No| Q2{"GET /ready returns 503?"}
+    Q2 -->|mongo: down| A2["Check MONGO_URI, replset primary election,\nand majority availability (2 of 3 members)"]
+    Q2 -->|redis: down| A3["Check Redis primary & Sentinel quorum;\ncheck -failover-abort-no-good-slave in Sentinel logs"]
+    Q2 -->|200 ready| Q3{"Edits fail with persist /\nFENCE_LOST / LOCK_TIMEOUT?"}
+    Q3 -->|Yes| A4["Check collab_fence_lost_total in /metrics,\nMongo primary health, Redis lock latency, GC pauses"]
+    Q3 -->|No| Q4{"PDF export returns 503?"}
+    Q4 -->|Yes| A5["Check render-proxy -> renderer /health,\nPDF_RENDERER_TOKEN, PDF_CONCURRENCY (default 2)"]
+    Q4 -->|No| Q5{"Comments / History stale\nor wrong role?"}
+    Q5 -->|Yes| A6["Check socket.io Redis adapter pub/sub health,\ncollab.flush(), and Document.restoreCount epoch"]

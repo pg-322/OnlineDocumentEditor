@@ -1,0 +1,7 @@
+flowchart LR
+    API["GET /export/:id/pdf (collab.flush)"] --> HTML["buildHtml(doc) (HTTP img -> [image: url])"]
+    HTML --> CSP["CSP: default-src 'none'; img-src data:"]
+    CSP --> Remote["POST render-proxy -> renderer/server.js (Bearer + text/html)"]
+    Remote --> Sem["Semaphore (PDF_CONCURRENCY=2, PDF_QUEUE=6, 30s timeout)"]
+    Sem --> Chrome["Isolated Chromium (internal net, unshare -n, JS off)"]
+    Chrome -->|Verify %PDF- & <= 50MB| API

@@ -1,0 +1,49 @@
+# Node / JavaScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs
+dist/
+build/
+.next/
+.turbo/
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Env & secrets
+.env
+.env.*
+frontend/.env
+backend/.env
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Coverage / tests
+coverage/
+jest-html-reporters-*.html
+
+# Cursor / IDE artifacts
+.cursor/
+
+test/.e2e-session.json
+
+# Keep the templates
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+deploy/ha/mongo-keyfile
+
+# external verification artifacts (never commit)
+deploy/external-verification/tls/certs/
+evidence/external-verification/

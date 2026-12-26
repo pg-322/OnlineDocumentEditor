@@ -1,0 +1,21 @@
+PASS both browsers connected (different instances) 
+PASS B has NOT received it yet (relay really lost while instance 1 was frozen) 
+PASS F1: browser B catches up after the instance recovers, without a reload 
+PASS no duplicate after catch-up 
+PASS browsers identical 
+PASS relay path healthy again (B -> A) 
+PASS PDF export via the UI downloads a real PDF containing the title, heading and text "5C spec\nOverview\nBody text. MISSED-RELAY B-AFTER\n\f"
+PASS PDF filename comes from the document title 5C spec.pdf
+PASS before transfer: the owner (A) sees Share, the editor (B) does not 
+PASS transfer accepted (200) 200
+PASS live, without reload: B (other instance) becomes owner and sees Share 
+PASS live, without reload: A is demoted to editor (Share gone) but can still type 
+PASS the former owner can no longer transfer (refused) 403
+PASS durable state: Grace owns it, Ada is an editor 
+PASS token valid before sign-out on both instances 
+PASS signed-out browser lost its local session 
+PASS the old token is refused by BOTH instances 
+PASS the account's other device is not editable any more / redirected to sign-in 
+PASS no uncaught page errors in the primary browsers [[],[]]
+
+19/19 checks passed

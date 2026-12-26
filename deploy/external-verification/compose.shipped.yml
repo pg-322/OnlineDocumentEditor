@@ -1,0 +1,9 @@
+# EXTERNAL VERIFICATION override. Names/labels the images built from the SHIPPED Dockerfiles so they can never be confused with
+# (or overwrite) the substitute `ode-*:local` images or any production tag. Used ONLY by deploy/external-verification/*.sh.
+#   docker compose -f docker-compose.yml -f deploy/external-verification/compose.shipped.yml build backend1 renderer frontend
+x-label: &label { ode.verification.build: shipped-dockerfile }
+services:
+  backend1: { image: "ode-shipped-backend:verify", pull_policy: never, build: { labels: *label } }
+  backend2: { image: "ode-shipped-backend:verify", pull_policy: never, build: { labels: *label } }
+  renderer: { image: "ode-shipped-renderer:verify", pull_policy: never, build: { labels: *label } }
+  frontend: { image: "ode-shipped-frontend:verify", pull_policy: never, build: { labels: *label } }

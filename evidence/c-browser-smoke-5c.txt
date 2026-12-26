@@ -1,0 +1,13 @@
+PASS both browsers connected (different instances) 
+PASS B has NOT received it yet (relay really lost while instance 1 was frozen) 
+PASS F1: browser B catches up after the instance recovers, without a reload 
+PASS no duplicate after catch-up 
+PASS browsers identical 
+PASS relay path healthy again (B -> A) 
+PASS token valid before sign-out on both instances 
+PASS signed-out browser lost its local session 
+PASS the old token is refused by BOTH instances 
+PASS the account's other device is not editable any more / redirected to sign-in 
+PASS no uncaught page errors in the primary browsers [[],[]]
+
+11/11 checks passed

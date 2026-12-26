@@ -1,0 +1,23 @@
+flowchart LR
+    Browser["Browser Client\n(React 18 + Quill 2 + Yjs)"]
+    LB["Nginx Load Balancer\n(:8080 Web, :8081 API/WS)"]
+    FE["Frontend Container\n(Nginx Static SPA + CSP)"]
+    BE1["Backend Instance 1\n(Express 5 + Socket.IO)"]
+    BE2["Backend Instance 2\n(Express 5 + Socket.IO)"]
+    Redis["Redis / Sentinel HA\n(Pub/Sub Adapter + Leases)"]
+    Mongo["MongoDB 7.0 / rs0\n(w:majority + readConcern:majority)"]
+    RP["Render Proxy\n(Nginx :3100)"]
+    Renderer["Isolated PDF Renderer\n(Chromium, internal net, no egress)"]
+
+    Browser -->|HTTP :8080| LB
+    Browser -->|REST & WSS :8081| LB
+    LB --> FE
+    LB --> BE1
+    LB --> BE2
+    BE1 <-->|Pub/Sub + SET NX PX| Redis
+    BE2 <-->|Pub/Sub + SET NX PX| Redis
+    BE1 <-->|Mongoose + Fencing| Mongo
+    BE2 <-->|Mongoose + Fencing| Mongo
+    BE1 -->|POST /render + Bearer| RP
+    BE2 -->|POST /render + Bearer| RP
+    RP -->|proxy_pass :3100| Renderer

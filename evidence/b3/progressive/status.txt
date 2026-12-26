@@ -1,0 +1,25 @@
+06:29:49 START same-10 --users 10 --docs 1 --rate 0.5
+06:30:58 END same-10 rc=0
+06:30:58 START indep-10 --users 10 --docs 5 --rate 1
+06:32:07 END indep-10 rc=0
+06:32:07 START mixed-10 --users 10 --docs 2 --rate 0.5 --rest 2 --restRate 1 --reconnectEvery 20
+06:33:18 END mixed-10 rc=0
+06:33:18 START same-25 --users 25 --docs 1 --rate 0.5
+06:34:30 END same-25 rc=0
+06:34:30 START indep-25 --users 25 --docs 12 --rate 1
+06:35:42 END indep-25 rc=0
+06:35:42 START mixed-25 --users 25 --docs 5 --rate 0.5 --rest 5 --restRate 1 --reconnectEvery 20
+06:36:55 END mixed-25 rc=0
+06:36:55 START same-50 --users 50 --docs 1 --rate 0.5
+06:38:07 END same-50 rc=0
+06:38:07 START indep-50 --users 50 --docs 25 --rate 1
+06:39:25 END indep-50 rc=0
+06:39:25 START mixed-50 --users 50 --docs 10 --rate 0.5 --rest 10 --restRate 1 --reconnectEvery 20
+06:40:41 END mixed-50 rc=0
+06:40:41 START same-100 --users 100 --docs 1 --rate 0.5
+06:41:58 END same-100 rc=0
+06:41:58 START indep-100 --users 100 --docs 50 --rate 1
+06:43:26 END indep-100 rc=0
+06:43:26 START mixed-100 --users 100 --docs 20 --rate 0.5 --rest 20 --restRate 1 --reconnectEvery 20
+06:44:46 END mixed-100 rc=0
+06:44:46 DONE

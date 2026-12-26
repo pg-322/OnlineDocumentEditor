@@ -1,0 +1,107 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+
+jobs:
+  backend:
+    name: Backend unit tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci
+        working-directory: backend
+        env: { PUPPETEER_SKIP_DOWNLOAD: "1" }
+      - name: Install poppler (PDF content assertions); Chrome is preinstalled on ubuntu runners
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Unit tests (skips are failures in CI)
+        working-directory: backend
+        env: { PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome }
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee unit.out
+          grep -E '^# (tests|pass|fail|skipped)' unit.out
+          ! grep -E '^# skipped [1-9]' unit.out
+      - name: Dependency audit (runtime critical advisories fail the build)
+        working-directory: backend
+        run: npm audit --omit=dev --audit-level=critical
+
+  integration:
+    name: MongoDB, Redis and two-instance cluster tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - name: Install redis-server and mongod 7.0
+        run: |
+          sudo apt-get update && sudo apt-get install -y redis-server poppler-utils
+          sudo systemctl stop redis-server || true
+          curl -fsSL https://fastdl.mongodb.org/linux/mongodb-linux-x86_64-ubuntu2204-7.0.14.tgz | tar -xz -C "$RUNNER_TEMP"
+          echo "MONGOD_BIN=$RUNNER_TEMP/mongodb-linux-x86_64-ubuntu2204-7.0.14/bin/mongod" >> "$GITHUB_ENV"
+      - run: npm ci
+        working-directory: backend
+        env: { PUPPETEER_SKIP_DOWNLOAD: "1" }
+      - name: Integration suites (skips are failures in CI)
+        working-directory: backend
+        run: |
+          set -o pipefail
+          npm run test:integration 2>&1 | tee integration.out
+          grep -E '^# (tests|pass|fail|skipped)' integration.out
+          ! grep -E '^# skipped [1-9]' integration.out
+
+  frontend:
+    name: Frontend tests and production build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+        working-directory: frontend
+      - run: npx react-scripts test --watchAll=false
+        working-directory: frontend
+        env: { CI: "true" }
+      # CRA runs ESLint (eslint-config-react-app) during the build and CI=true turns its warnings into errors.
+      - run: npm run build
+        working-directory: frontend
+        env: { CI: "true" }
+
+  images:
+    name: Docker images and Compose stack smoke test
+    runs-on: ubuntu-22.04
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Create a throw-away .env (CI only)
+        run: |
+          {
+            echo "MONGO_ROOT_PASSWORD=$(openssl rand -hex 16)"
+            echo "MONGO_APP_PASSWORD=$(openssl rand -hex 16)"
+            echo "REDIS_PASSWORD=$(openssl rand -hex 16)"
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+          } > .env
+      - run: docker compose -f docker-compose.yml -f deploy/docker-compose.smoke.yml up -d --build --wait --wait-timeout 300
+      - run: npm ci
+        working-directory: backend
+        env: { PUPPETEER_SKIP_DOWNLOAD: "1" }
+      - name: Stack smoke (compose)
+        run: |
+          set -a; . ./.env; set +a
+          MONGO_URI="mongodb://root:${MONGO_ROOT_PASSWORD}@127.0.0.1:27018/online-document-editor?authSource=admin" \
+          JWT_SECRET="$JWT_SECRET" STACK_API=http://127.0.0.1:8081 STACK_WEB=http://127.0.0.1:8080 \
+          STOP_BACKEND1_CMD="docker compose stop backend1" node qa/stack-smoke.js
+      - name: Backend 1 shut down gracefully (exit code 0) and left no lease
+        run: |
+          set -a; . ./.env; set +a
+          test "$(docker inspect -f '{{.State.ExitCode}}' ode-backend1-1)" = "0"
+          test -z "$(docker compose exec -T redis redis-cli -a "$REDIS_PASSWORD" --no-auth-warning keys 'ode:lock:*')"
+      - if: failure()
+        run: docker compose logs --no-color --tail=200
+      - if: always()
+        run: docker compose down -v

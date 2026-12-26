@@ -1,0 +1,6 @@
+flowchart TD
+    Triggers["Triggers: autosave (5m) | session-end | pre-restore | checkpoint | restore"] --> Alloc["$inc Document.version -> versionNumber = version - 1"]
+    Alloc --> Model["VersionSchema (immutable: true, unique {documentId, versionNumber})"]
+    Model --> List["GET /versions (?before cursor, -content)"]
+    Model --> Diff["GET /versions/:n/compare (MAX_COMBINED_CHARS=2M, 4s timeout)"]
+    Model --> Mig["scripts/migrate-version-index.js (--apply --renumber)"]

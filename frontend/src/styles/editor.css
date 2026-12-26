@@ -1,0 +1,357 @@
+/* ==========================================================================
+   Quill (snow) restyled for the dark macOS-inspired theme.
+   Global because Quill generates its own class names.
+   ========================================================================== */
+
+/* ---- Toolbar ----------------------------------------------------------- */
+.ql-toolbar.ql-snow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-ui);
+}
+.ql-toolbar.ql-snow .ql-formats {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin: 0 8px 0 0;
+  padding-right: 8px;
+  border-right: 1px solid var(--border);
+}
+.ql-toolbar.ql-snow .ql-formats:last-child {
+  border-right: 0;
+  padding-right: 0;
+  margin-right: 0;
+}
+.ql-snow.ql-toolbar button {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: var(--radius-sm);
+  float: none;
+}
+.ql-snow.ql-toolbar button:hover,
+.ql-snow.ql-toolbar .ql-picker-label:hover,
+.ql-snow.ql-toolbar .ql-picker.ql-expanded .ql-picker-label {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.ql-snow.ql-toolbar button.ql-active {
+  background: var(--accent-soft);
+}
+
+.ql-snow .ql-stroke {
+  stroke: var(--text-secondary);
+}
+.ql-snow .ql-fill,
+.ql-snow .ql-stroke.ql-fill {
+  fill: var(--text-secondary);
+}
+.ql-snow.ql-toolbar button:hover .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke {
+  stroke: var(--text-primary);
+}
+.ql-snow.ql-toolbar button:hover .ql-fill,
+.ql-snow.ql-toolbar .ql-picker-label:hover .ql-fill {
+  fill: var(--text-primary);
+}
+.ql-snow.ql-toolbar button.ql-active .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke {
+  stroke: var(--accent-hover);
+}
+.ql-snow.ql-toolbar button.ql-active .ql-fill,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-fill {
+  fill: var(--accent-hover);
+}
+.ql-snow .ql-picker {
+  color: var(--text-secondary);
+  font-size: 13px;
+  height: 28px;
+}
+.ql-snow .ql-picker-label {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding-left: 8px;
+  padding-right: 4px;
+}
+.ql-snow .ql-picker.ql-header {
+  width: 104px;
+}
+.ql-snow .ql-picker.ql-font {
+  width: 98px;
+}
+.ql-snow .ql-picker.ql-header .ql-picker-label svg,
+.ql-snow .ql-picker.ql-font .ql-picker-label svg {
+  right: 2px;
+}
+.ql-snow .ql-picker-options {
+  margin-top: 4px;
+  padding: 5px;
+  background: var(--bg-elevated);
+  border: 0 !important;
+  border-radius: 10px;
+  box-shadow: var(--shadow-menu);
+  min-width: 140px;
+  z-index: 950;
+}
+.ql-snow .ql-picker-item {
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: var(--text-primary);
+}
+.ql-snow .ql-picker-item:hover,
+.ql-snow .ql-picker-item.ql-selected {
+  background: var(--accent);
+  color: #fff;
+}
+.ql-snow .ql-picker.ql-expanded .ql-picker-options {
+  display: block;
+}
+.ql-snow .ql-color-picker .ql-picker-options,
+.ql-snow .ql-icon-picker .ql-picker-options {
+  width: auto;
+}
+.ql-snow .ql-color-picker .ql-picker-item {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+}
+.ql-snow .ql-color-picker .ql-picker-item:hover {
+  border-color: #fff;
+}
+.ql-snow .ql-icon-picker .ql-picker-item {
+  height: 26px;
+  width: 26px;
+}
+.ql-snow .ql-icon-picker .ql-picker-item:hover .ql-stroke,
+.ql-snow .ql-icon-picker .ql-picker-item.ql-selected .ql-stroke {
+  stroke: #fff;
+}
+
+/* Link / formula tooltip */
+.ql-snow .ql-tooltip {
+  z-index: 960;
+  padding: 6px 10px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: var(--shadow-menu);
+  font-family: var(--font-ui);
+  white-space: normal;
+}
+.ql-snow .ql-tooltip input[type="text"] {
+  height: 28px;
+  padding: 0 8px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.ql-snow .ql-tooltip a {
+  color: var(--accent-hover);
+}
+.ql-snow .ql-tooltip a.ql-preview {
+  max-width: 220px;
+}
+
+/* ---- Editing surface --------------------------------------------------- */
+.ql-container.ql-snow {
+  border: 0;
+  height: auto;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  position: relative;
+}
+.ql-container .ql-editor {
+  width: 100%;
+  height: auto;
+  min-height: 70vh;
+  padding: 72px clamp(24px, 8vw, 96px) 96px;
+  overflow: visible;
+  background: var(--page-bg);
+  color: var(--page-fg);
+  border-radius: 4px;
+  box-shadow: var(--shadow-page);
+  line-height: 1.65;
+  caret-color: var(--accent);
+  tab-size: 4;
+}
+.ql-container .ql-editor.ql-blank::before {
+  left: auto;
+  right: auto;
+  color: var(--text-tertiary);
+  font-style: normal;
+}
+.ql-container.ql-disabled .ql-editor {
+  cursor: default;
+}
+
+.ql-editor h1,
+.ql-editor h2,
+.ql-editor h3,
+.ql-editor h4 {
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.ql-editor h1 {
+  font-size: 2em;
+  margin-top: 0.4em;
+}
+.ql-editor h2 {
+  font-size: 1.55em;
+  margin-top: 0.3em;
+}
+.ql-editor h3 {
+  font-size: 1.25em;
+}
+.ql-editor a {
+  color: var(--accent-hover);
+}
+:root[data-page="paper"] .ql-editor a {
+  color: #0062cc;
+}
+.ql-editor blockquote {
+  margin: 0.6em 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+:root[data-page="paper"] .ql-editor blockquote {
+  color: #555;
+  border-left-color: #c8c8cc;
+}
+.ql-editor pre.ql-syntax,
+.ql-editor .ql-code-block-container {
+  background: rgba(0, 0, 0, 0.35);
+  color: #e6e6e8;
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+:root[data-page="paper"] .ql-editor .ql-code-block-container {
+  background: #1e1e20;
+}
+.ql-editor img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+.ql-editor .ql-font-monospace {
+  font-family: var(--font-mono);
+}
+
+/* Comment highlight written by earlier versions keeps readable text */
+.ql-editor [style*="background-color: rgb(254, 240, 138)"],
+.ql-editor [style*="background-color: #fef08a"] {
+  color: #1c1c1e;
+  border-radius: 2px;
+}
+
+/* Find + comment highlights (CSS Custom Highlight API) */
+::highlight(find-match) {
+  background-color: rgba(255, 214, 10, 0.35);
+}
+::highlight(find-current) {
+  background-color: #ff9f0a;
+  color: #000;
+}
+::highlight(comment-flash) {
+  background-color: rgba(10, 132, 255, 0.55);
+}
+
+/* Remote cursors */
+.ql-cursor .ql-cursor-name {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Page layout: whole pages separated by a gap of canvas colour */
+[data-layout="pages"] .ql-container .ql-editor {
+  min-height: 1056px;
+  padding: 96px;
+  overflow: hidden;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(to bottom, var(--page-bg) 0, var(--page-bg) 1056px, transparent 1056px, transparent 1088px);
+  background-size: 100% 1088px;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+[data-layout="flow"] .ql-container .ql-editor {
+  max-width: 816px;
+  margin: 0 auto;
+}
+@container (max-width: 640px) {
+  .ql-container .ql-editor {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* ---- Small screens ------------------------------------------------------ */
+@media (max-width: 720px) {
+  .ql-snow.ql-toolbar button {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+  }
+  .ql-snow .ql-picker {
+    height: 34px;
+  }
+  .ql-toolbar.ql-snow .ql-formats {
+    margin-right: 4px;
+    padding-right: 4px;
+  }
+  .ql-container .ql-editor {
+    padding: 28px 18px 64px;
+    font-size: 17px;
+  }
+}
+
+/* ---- Print: only the document, on white paper -------------------------- */
+@media print {
+  .ode-chrome {
+    display: none !important;
+  }
+  .ode-shell,
+  .ode-center,
+  .ode-canvas,
+  .ode-canvas > div {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  .ql-container .ql-editor {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+  .ql-editor a {
+    color: #0645ad !important;
+  }
+}
+
+/* Remote cursors must never swallow clicks meant for the text underneath */
+.ql-cursors,
+.ql-cursor,
+.ql-cursor-caret-container,
+.ql-cursor-selections {
+  pointer-events: none;
+}

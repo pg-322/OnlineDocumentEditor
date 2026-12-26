@@ -1,0 +1,19 @@
+# TLS verification overlay (use after the shipped images exist): adds a TLS-terminating nginx, a frontend image compiled for the HTTPS origins and the TLS-aware backend settings.
+#   COMPOSE_FILE=docker-compose.yml:deploy/external-verification/compose.shipped.yml:deploy/docker-compose.smoke.yml:deploy/external-verification/tls/compose.tls.yml
+# TLS_TERMINATED_FLAG=0|1 controls HSTS (the app only sends it when it is 1). TRUST_PROXY=2 because there are now two proxy hops (tls -> lb).
+x-tls-env: &tls-env { CLIENT_ORIGIN: "https://localhost:8443", TLS_TERMINATED: "${TLS_TERMINATED_FLAG:-0}", TRUST_PROXY: "2" }
+services:
+  tls:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    ports: ["8443:8443", "8444:8444"]
+    volumes: ["./deploy/external-verification/tls/nginx-tls.conf:/etc/nginx/conf.d/default.conf:ro", "./deploy/external-verification/tls/certs:/certs:ro"]
+    depends_on: { lb: { condition: service_healthy } }
+  backend1: { environment: *tls-env }
+  backend2: { environment: *tls-env }
+  frontend:
+    image: "ode-shipped-frontend:tls"
+    build:
+      args: { REACT_APP_API_BASE_URL: "https://localhost:8444", REACT_APP_SOCKET_URL: "https://localhost:8444" }
+      labels: { ode.verification.build: shipped-dockerfile }

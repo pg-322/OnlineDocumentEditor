@@ -1,0 +1,4 @@
+legacy PATCH role=owner race test on Phase 5C code (real mongod+redis, 2 backends):
+    not ok 5 - 5D: the LEGACY PATCH role=owner route is atomic too (...)
+# pass 4
+# fail 2

@@ -1,0 +1,26 @@
+{
+ "uid": 10001,
+ "capEff": "0000000000000000",
+ "nnp": "1",
+ "writeApp": "EROFS",
+ "writeEtc": "EROFS",
+ "writeTmp": "writable(tmpfs)",
+ "envKeys": "HOME,HOSTNAME,NODE_ENV,PATH,PDF_CONCURRENCY,PORT,PUPPETEER_EXECUTABLE_PATH,RENDERER_TOKEN",
+ "sock": false,
+ "mounts": 0,
+ "metadata": "ENETUNREACH",
+ "internet": "ENETUNREACH",
+ "hostGw": "ENETUNREACH",
+ "hostGw2": "ENETUNREACH",
+ "dns": "EAI_AGAIN",
+ "ifaces": "lo,eth0"
+}
+mongo:27017 EAI_AGAIN
+redis:6379 EAI_AGAIN
+backend1:3000 EAI_AGAIN
+backend2:3000 EAI_AGAIN
+lb:8081 EAI_AGAIN
+frontend:80 EAI_AGAIN
+host.docker.internal:22 EAI_AGAIN
+8.8.8.8:53 ENETUNREACH
+internal=true opts={"com.docker.network.bridge.gateway_mode_ipv4":"isolated"}

@@ -1,0 +1,44 @@
+{
+ "GET /documents/:id (auth + access)": {
+  "n": 1500,
+  "p50": 12.42,
+  "p95": 17.93,
+  "p99": 22.82,
+  "mean": 13.05,
+  "mongoOpsPerRequest": {
+   "query": 5,
+   "command": 5.03,
+   "insert": 0,
+   "update": 0,
+   "getmore": 4
+  }
+ },
+ "GET /documents (auth + list)": {
+  "n": 1500,
+  "p50": 4.11,
+  "p95": 6.41,
+  "p99": 12.02,
+  "mean": 4.49,
+  "mongoOpsPerRequest": {
+   "query": 3,
+   "command": 0.01,
+   "insert": 0,
+   "update": 0,
+   "getmore": 0
+  }
+ },
+ "GET /health (no auth)": {
+  "n": 1500,
+  "p50": 0.91,
+  "p95": 1.48,
+  "p99": 5.83,
+  "mean": 1.07,
+  "mongoOpsPerRequest": {
+   "query": 0,
+   "command": 0,
+   "insert": 0,
+   "update": 0,
+   "getmore": 0
+  }
+ }
+}
