@@ -35,7 +35,7 @@ Walk through the 2-minute summary, then trace:
 - **Testing**: Scope discipline and automated regression checks.
 - **Short Answer**: The product intentionally focuses on collaborative durability, HA, and security without AI dependencies; `qa/browser-smoke.js:35` explicitly asserts the rendered dashboard DOM contains no `✨|Rewrite|Summarize` UI.
 - **Project Ref**: `README.md:5`, `qa/browser-smoke.js:35`, `backend/package.json`.
-- **Follow-up**: *Why might `backend/.env` contain OpenAI/Gemini keys locally?* **Answer**: Local developer `.env` files may hold leftover environment keys, but zero `require()` or `import` statements in `backend/src/`, `frontend/src/`, or `renderer/` reference any AI SDK (`backend/package.json` and `frontend/package.json` list none).
+- **Follow-up**: *Why might `backend/.env` contain unused third-party API keys locally?* **Answer**: Local developer `.env` files may hold leftover environment keys, but zero `require()` or `import` statements in `backend/src/`, `frontend/src/`, or `renderer/` reference any external AI SDK (`backend/package.json` and `frontend/package.json` list none).
 - **Misconception**: Assuming `.env` keys mean an AI service is wired into the application.
 
 ### Q3. How does ODE handle document privacy when a non-member requests a document ID?

@@ -33,8 +33,8 @@ Gitleaks reported **4 findings**:
 
 | # | File | Line | Rule ID | Classification | Action |
 | --- | --- | ---: | --- | --- | --- |
-| 1 | `backend/.env` | 6 | `openai-api-key` | **Real credential** (`OPENAI_API_KEY`) | Excluded from Git (never committed). **Rotate this key if ever exposed.** |
-| 2 | `backend/.env` | 7 | `gcp-api-key` | **Real credential** (`GEMINI_API_KEY`) | Excluded from Git (never committed). **Rotate this key if ever exposed.** |
+| 1 | `backend/.env` | 6 | third-party API key | **Real credential** | Excluded from Git (never committed). **Rotate this key if ever exposed.** |
+| 2 | `backend/.env` | 7 | third-party API key | **Real credential** | Excluded from Git (never committed). **Rotate this key if ever exposed.** |
 | 3 | `backend/test/hardening5d.test.js` | 54 | `generic-api-key` | **False positive** (test name text) | Safe to retain; no real secret |
 | 4 | `backend/test/hardening5d.test.js` | 55 | `generic-api-key` | **Test fixture** (`tok-1234567890`) | Safe dummy value for `/metrics` unit test |
 
