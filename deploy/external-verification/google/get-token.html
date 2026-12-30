@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Get a Google ID token (verification helper)</title>
+<!-- Serve from an ORIGIN THAT IS REGISTERED as an "Authorized JavaScript origin" of your OAuth web client, e.g.  python3 -m http.server 3000  (origin http://localhost:3000).
+     Query: ?client_id=<web client id>&nonce=<value from POST /auth/nonce, or omit for the "missing nonce" case>. The token is shown on the page ONLY; copy it into an env var / file, never commit it. -->
+<body style="font:14px system-ui;margin:2rem;max-width:60rem"><h3>Google ID token helper</h3><div id="btn"></div><p>Token (valid ~1 hour, single use with its nonce):</p><textarea id="out" rows="8" style="width:100%" readonly></textarea><p id="info"></p>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const q = new URLSearchParams(location.search), cfg = { client_id: q.get("client_id"), callback: (r) => { out.value = r.credential; const p = JSON.parse(atob(r.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); info.textContent = `aud=${p.aud} iss=${p.iss} email_verified=${p.email_verified} nonce=${p.nonce ? "present" : "absent"} exp=${new Date(p.exp * 1000).toISOString()}` } }
+if (q.get("nonce")) cfg.nonce = q.get("nonce")
+window.onload = () => { google.accounts.id.initialize(cfg); google.accounts.id.renderButton(document.getElementById("btn"), { theme: "outline", size: "large" }) }
+</script>

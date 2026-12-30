@@ -1,0 +1,1277 @@
+{
+ "config": {
+  "users": 50,
+  "docs": 25,
+  "rate": 1,
+  "duration": 45,
+  "rest": 0,
+  "restRate": 1,
+  "reconnectEvery": 0,
+  "backends": 3,
+  "keepSocketLimits": false,
+  "out": "/home/claude/b3/evidence/b3/progressive/indep-50.json"
+ },
+ "hardware": {
+  "cpus": 2,
+  "model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "memGB": 7.8,
+  "node": "v22.23.4",
+  "platform": "linux 6.18.44-fc-v242"
+ },
+ "processes": {
+  "backends": 3,
+  "redis": 3,
+  "sentinels": 3,
+  "mongod": 3
+ },
+ "limitsRaised": {
+  "RATE_LIMIT_GLOBAL": "1000000000",
+  "RATE_LIMIT_AUTH": "1000000000",
+  "RATE_LIMIT_CREATE": "1000000000",
+  "RATE_LIMIT_SHARE": "1000000000",
+  "RATE_LIMIT_EXPORT": "1000000000",
+  "RATE_LIMIT_WRITE": "1000000000",
+  "SOCKET_CONNECT_BURST": "1000000000",
+  "SOCKET_CONNECT_PER_SEC": "1000000000",
+  "SOCKET_UPDATE_BURST": "1000000000",
+  "SOCKET_UPDATE_PER_SEC": "1000000000"
+ },
+ "startedAt": "2026-11-06T06:38:28.598Z",
+ "durationSec": 46.4,
+ "editing": {
+  "editors": 50,
+  "docs": 25,
+  "editorsPerDoc": 2,
+  "sent": 2299,
+  "ok": 2299,
+  "failed": 0,
+  "failCodes": {},
+  "opsPerSec": 49.6,
+  "reconnects": 0,
+  "ackLatencyMs": {
+   "n": 2299,
+   "p50": 52.4,
+   "p95": 193.3,
+   "p99": 619.8,
+   "max": 920
+  },
+  "syncDelayMs": {
+   "n": 2299,
+   "p50": 54.7,
+   "p95": 203.1,
+   "p99": 651.8,
+   "max": 949.5
+  }
+ },
+ "rest": null,
+ "consistency": {
+  "docs": 25,
+  "missingAcked": 0,
+  "duplicated": 0,
+  "diverged": 0,
+  "checkedMarkers": 2299
+ },
+ "resources": {
+  "backends": [
+   {
+    "i": 0,
+    "cpuPct": {
+     "mean": 17.4,
+     "max": 24
+    },
+    "rssMb": {
+     "mean": 171.3,
+     "max": 185.2
+    },
+    "fds": {
+     "mean": 71,
+     "max": 71
+    }
+   },
+   {
+    "i": 1,
+    "cpuPct": {
+     "mean": 17.2,
+     "max": 23.6
+    },
+    "rssMb": {
+     "mean": 173.7,
+     "max": 188.4
+    },
+    "fds": {
+     "mean": 74.7,
+     "max": 75
+    }
+   },
+   {
+    "i": 2,
+    "cpuPct": {
+     "mean": 16.8,
+     "max": 23.6
+    },
+    "rssMb": {
+     "mean": 171,
+     "max": 184.7
+    },
+    "fds": {
+     "mean": 69.7,
+     "max": 70
+    }
+   }
+  ],
+  "redis": [
+   {
+    "i": 0,
+    "cpuPct": {
+     "mean": 2.9,
+     "max": 3.4
+    },
+    "usedMb": {
+     "mean": 2.3,
+     "max": 2.6
+    },
+    "clients": {
+     "mean": 16,
+     "max": 16
+    },
+    "keys": {
+     "mean": 4.8,
+     "max": 9
+    }
+   },
+   {
+    "i": 1,
+    "cpuPct": {
+     "mean": 1.7,
+     "max": 2
+    },
+    "usedMb": {
+     "mean": 2,
+     "max": 2.3
+    },
+    "clients": {
+     "mean": 8,
+     "max": 8
+    },
+    "keys": {
+     "mean": 4.9,
+     "max": 9
+    }
+   },
+   {
+    "i": 2,
+    "cpuPct": {
+     "mean": 1.5,
+     "max": 2
+    },
+    "usedMb": {
+     "mean": 2,
+     "max": 2.3
+    },
+    "clients": {
+     "mean": 8,
+     "max": 8
+    },
+    "keys": {
+     "mean": 4.5,
+     "max": 8
+    }
+   }
+  ],
+  "mongod": [
+   {
+    "i": 0,
+    "cpuPct": {
+     "mean": 41,
+     "max": 50
+    },
+    "rssMb": {
+     "mean": 200.1,
+     "max": 223.5
+    }
+   },
+   {
+    "i": 1,
+    "cpuPct": {
+     "mean": 20.9,
+     "max": 24.2
+    },
+    "rssMb": {
+     "mean": 178,
+     "max": 188.5
+    }
+   },
+   {
+    "i": 2,
+    "cpuPct": {
+     "mean": 20.8,
+     "max": 24.4
+    },
+    "rssMb": {
+     "mean": 177.8,
+     "max": 188.2
+    }
+   }
+  ],
+  "mongoConnections": {
+   "mean": 65.8,
+   "max": 66
+  },
+  "loadavg1": {
+   "mean": 6.5,
+   "max": 8.7
+  },
+  "generatorLagMs": {
+   "mean": 0.9,
+   "max": 2
+  }
+ },
+ "counters": [
+  {
+   "http5xx": 0,
+   "fenceLost": 0,
+   "persistFail": 0,
+   "redisUp": 1,
+   "redisReconn": 0,
+   "socketRateLimited": 0
+  },
+  {
+   "http5xx": 0,
+   "fenceLost": 0,
+   "persistFail": 0,
+   "redisUp": 1,
+   "redisReconn": 0,
+   "socketRateLimited": 0
+  },
+  {
+   "http5xx": 0,
+   "fenceLost": 0,
+   "persistFail": 0,
+   "redisUp": 1,
+   "redisReconn": 0,
+   "socketRateLimited": 0
+  }
+ ],
+ "samples": [
+  {
+   "t": 5,
+   "be": [
+    {
+     "cpu": null,
+     "rssMb": 151.7,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 186,
+      "sum": 16501,
+      "max": 626,
+      "avg": 89
+     }
+    },
+    {
+     "cpu": null,
+     "rssMb": 154,
+     "fds": 72,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 194,
+      "sum": 12801,
+      "max": 549,
+      "avg": 66
+     }
+    },
+    {
+     "cpu": null,
+     "rssMb": 153.4,
+     "fds": 67,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 189,
+      "sum": 13010,
+      "max": 715,
+      "avg": 69
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": null,
+     "rssMb": 13.2,
+     "usedMb": 1.8,
+     "clients": 16,
+     "keys": 4
+    },
+    {
+     "role": "slave",
+     "cpu": null,
+     "rssMb": 13.3,
+     "usedMb": 1.5,
+     "clients": 8,
+     "keys": 4
+    },
+    {
+     "role": "slave",
+     "cpu": null,
+     "rssMb": 13.2,
+     "usedMb": 1.5,
+     "clients": 8,
+     "keys": 4
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": null,
+     "rssMb": 185.4
+    },
+    {
+     "cpu": null,
+     "rssMb": 166.2
+    },
+    {
+     "cpu": null,
+     "rssMb": 165.9
+    }
+   ],
+   "mongoConn": 64,
+   "loadavg": 3.35,
+   "genLagMs": 0
+  },
+  {
+   "t": 10,
+   "be": [
+    {
+     "cpu": 24,
+     "rssMb": 155.6,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 360,
+      "sum": 20068,
+      "max": 626,
+      "avg": 56
+     }
+    },
+    {
+     "cpu": 23.2,
+     "rssMb": 158.5,
+     "fds": 75,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 366,
+      "sum": 16465,
+      "max": 549,
+      "avg": 45
+     }
+    },
+    {
+     "cpu": 21.2,
+     "rssMb": 156.6,
+     "fds": 70,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 345,
+      "sum": 16076,
+      "max": 715,
+      "avg": 47
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": 3.2,
+     "rssMb": 13.4,
+     "usedMb": 2,
+     "clients": 16,
+     "keys": 9
+    },
+    {
+     "role": "slave",
+     "cpu": 1.8,
+     "rssMb": 13.4,
+     "usedMb": 1.6,
+     "clients": 8,
+     "keys": 9
+    },
+    {
+     "role": "slave",
+     "cpu": 1.8,
+     "rssMb": 13.4,
+     "usedMb": 1.6,
+     "clients": 8,
+     "keys": 8
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": 42.8,
+     "rssMb": 188
+    },
+    {
+     "cpu": 21.4,
+     "rssMb": 168.9
+    },
+    {
+     "cpu": 20.6,
+     "rssMb": 168.7
+    }
+   ],
+   "mongoConn": 66,
+   "loadavg": 3.48,
+   "genLagMs": 0
+  },
+  {
+   "t": 15,
+   "be": [
+    {
+     "cpu": 23.8,
+     "rssMb": 162.4,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 524,
+      "sum": 22788,
+      "max": 626,
+      "avg": 43
+     }
+    },
+    {
+     "cpu": 23.6,
+     "rssMb": 164,
+     "fds": 75,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 530,
+      "sum": 19290,
+      "max": 549,
+      "avg": 36
+     }
+    },
+    {
+     "cpu": 20.6,
+     "rssMb": 160.4,
+     "fds": 70,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 508,
+      "sum": 18665,
+      "max": 715,
+      "avg": 37
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": 3.2,
+     "rssMb": 13.5,
+     "usedMb": 2.1,
+     "clients": 16,
+     "keys": 6
+    },
+    {
+     "role": "slave",
+     "cpu": 1.6,
+     "rssMb": 13.6,
+     "usedMb": 1.8,
+     "clients": 8,
+     "keys": 6
+    },
+    {
+     "role": "slave",
+     "cpu": 1.6,
+     "rssMb": 13.5,
+     "usedMb": 1.8,
+     "clients": 8,
+     "keys": 5
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": 43,
+     "rssMb": 190.3
+    },
+    {
+     "cpu": 21.8,
+     "rssMb": 171.3
+    },
+    {
+     "cpu": 22,
+     "rssMb": 171.2
+    }
+   ],
+   "mongoConn": 66,
+   "loadavg": 5.21,
+   "genLagMs": 1
+  },
+  {
+   "t": 20,
+   "be": [
+    {
+     "cpu": 20.2,
+     "rssMb": 166.4,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 701,
+      "sum": 25763,
+      "max": 626,
+      "avg": 37
+     }
+    },
+    {
+     "cpu": 19.6,
+     "rssMb": 168.1,
+     "fds": 75,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 695,
+      "sum": 22492,
+      "max": 549,
+      "avg": 32
+     }
+    },
+    {
+     "cpu": 23.6,
+     "rssMb": 165.9,
+     "fds": 70,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 685,
+      "sum": 21641,
+      "max": 715,
+      "avg": 32
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": 3.2,
+     "rssMb": 13.7,
+     "usedMb": 2.2,
+     "clients": 16,
+     "keys": 5
+    },
+    {
+     "role": "slave",
+     "cpu": 1.8,
+     "rssMb": 13.8,
+     "usedMb": 1.9,
+     "clients": 8,
+     "keys": 5
+    },
+    {
+     "role": "slave",
+     "cpu": 1.8,
+     "rssMb": 13.7,
+     "usedMb": 1.9,
+     "clients": 8,
+     "keys": 5
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": 44.2,
+     "rssMb": 192.7
+    },
+    {
+     "cpu": 22.6,
+     "rssMb": 174.2
+    },
+    {
+     "cpu": 22.6,
+     "rssMb": 174.1
+    }
+   ],
+   "mongoConn": 66,
+   "loadavg": 5.83,
+   "genLagMs": 1
+  },
+  {
+   "t": 25,
+   "be": [
+    {
+     "cpu": 19.8,
+     "rssMb": 170.9,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 876,
+      "sum": 28554,
+      "max": 626,
+      "avg": 33
+     }
+    },
+    {
+     "cpu": 19,
+     "rssMb": 172.7,
+     "fds": 75,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 865,
+      "sum": 25317,
+      "max": 549,
+      "avg": 29
+     }
+    },
+    {
+     "cpu": 17.6,
+     "rssMb": 169.9,
+     "fds": 70,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 843,
+      "sum": 24278,
+      "max": 715,
+      "avg": 29
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": 3,
+     "rssMb": 13.9,
+     "usedMb": 2.4,
+     "clients": 16,
+     "keys": 7
+    },
+    {
+     "role": "slave",
+     "cpu": 2,
+     "rssMb": 13.9,
+     "usedMb": 2.1,
+     "clients": 8,
+     "keys": 7
+    },
+    {
+     "role": "slave",
+     "cpu": 1.8,
+     "rssMb": 13.9,
+     "usedMb": 2.1,
+     "clients": 8,
+     "keys": 7
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": 45.8,
+     "rssMb": 195.2
+    },
+    {
+     "cpu": 22.8,
+     "rssMb": 176.8
+    },
+    {
+     "cpu": 22.6,
+     "rssMb": 176.6
+    }
+   ],
+   "mongoConn": 66,
+   "loadavg": 6.33,
+   "genLagMs": 0
+  },
+  {
+   "t": 30,
+   "be": [
+    {
+     "cpu": 17.2,
+     "rssMb": 175.2,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1047,
+      "sum": 30852,
+      "max": 626,
+      "avg": 29
+     }
+    },
+    {
+     "cpu": 16.4,
+     "rssMb": 176.8,
+     "fds": 75,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1028,
+      "sum": 27564,
+      "max": 549,
+      "avg": 27
+     }
+    },
+    {
+     "cpu": 16.8,
+     "rssMb": 174.3,
+     "fds": 70,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1013,
+      "sum": 26668,
+      "max": 715,
+      "avg": 26
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": 3.2,
+     "rssMb": 14.1,
+     "usedMb": 2.5,
+     "clients": 16,
+     "keys": 4
+    },
+    {
+     "role": "slave",
+     "cpu": 1.6,
+     "rssMb": 14.1,
+     "usedMb": 2.2,
+     "clients": 8,
+     "keys": 4
+    },
+    {
+     "role": "slave",
+     "cpu": 1.6,
+     "rssMb": 14.1,
+     "usedMb": 2.2,
+     "clients": 8,
+     "keys": 3
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": 44.6,
+     "rssMb": 197.9
+    },
+    {
+     "cpu": 23.6,
+     "rssMb": 179.2
+    },
+    {
+     "cpu": 23.2,
+     "rssMb": 179.2
+    }
+   ],
+   "mongoConn": 66,
+   "loadavg": 7.58,
+   "genLagMs": 2
+  },
+  {
+   "t": 35,
+   "be": [
+    {
+     "cpu": 17,
+     "rssMb": 178.4,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1216,
+      "sum": 32765,
+      "max": 626,
+      "avg": 27
+     }
+    },
+    {
+     "cpu": 17.8,
+     "rssMb": 181,
+     "fds": 75,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1202,
+      "sum": 29928,
+      "max": 549,
+      "avg": 25
+     }
+    },
+    {
+     "cpu": 17.8,
+     "rssMb": 178.3,
+     "fds": 70,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1182,
+      "sum": 29072,
+      "max": 715,
+      "avg": 25
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": 3,
+     "rssMb": 14.2,
+     "usedMb": 2.6,
+     "clients": 16,
+     "keys": 7
+    },
+    {
+     "role": "slave",
+     "cpu": 2,
+     "rssMb": 14.2,
+     "usedMb": 2.3,
+     "clients": 8,
+     "keys": 7
+    },
+    {
+     "role": "slave",
+     "cpu": 1.6,
+     "rssMb": 14.1,
+     "usedMb": 2.3,
+     "clients": 8,
+     "keys": 7
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": 45.4,
+     "rssMb": 200.9
+    },
+    {
+     "cpu": 23.8,
+     "rssMb": 182.1
+    },
+    {
+     "cpu": 23.6,
+     "rssMb": 181.8
+    }
+   ],
+   "mongoConn": 66,
+   "loadavg": 7.61,
+   "genLagMs": 2
+  },
+  {
+   "t": 40,
+   "be": [
+    {
+     "cpu": 16.6,
+     "rssMb": 182,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1394,
+      "sum": 35184,
+      "max": 626,
+      "avg": 25
+     }
+    },
+    {
+     "cpu": 16.4,
+     "rssMb": 184.8,
+     "fds": 75,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1379,
+      "sum": 32254,
+      "max": 549,
+      "avg": 23
+     }
+    },
+    {
+     "cpu": 15.8,
+     "rssMb": 181.4,
+     "fds": 70,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1351,
+      "sum": 31483,
+      "max": 715,
+      "avg": 23
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": 3,
+     "rssMb": 14.2,
+     "usedMb": 2.6,
+     "clients": 16,
+     "keys": 3
+    },
+    {
+     "role": "slave",
+     "cpu": 1.8,
+     "rssMb": 14.2,
+     "usedMb": 2.3,
+     "clients": 8,
+     "keys": 4
+    },
+    {
+     "role": "slave",
+     "cpu": 2,
+     "rssMb": 14.1,
+     "usedMb": 2.3,
+     "clients": 8,
+     "keys": 3
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": 46.8,
+     "rssMb": 203.9
+    },
+    {
+     "cpu": 24,
+     "rssMb": 185
+    },
+    {
+     "cpu": 24.4,
+     "rssMb": 184.7
+    }
+   ],
+   "mongoConn": 66,
+   "loadavg": 8.45,
+   "genLagMs": 2
+  },
+  {
+   "t": 45,
+   "be": [
+    {
+     "cpu": 14.8,
+     "rssMb": 184.9,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1558,
+      "sum": 37472,
+      "max": 626,
+      "avg": 24
+     }
+    },
+    {
+     "cpu": 16,
+     "rssMb": 188.3,
+     "fds": 75,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1550,
+      "sum": 34785,
+      "max": 549,
+      "avg": 22
+     }
+    },
+    {
+     "cpu": 15.2,
+     "rssMb": 184.7,
+     "fds": 70,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1511,
+      "sum": 33877,
+      "max": 715,
+      "avg": 22
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": 3.4,
+     "rssMb": 14.2,
+     "usedMb": 2.6,
+     "clients": 16,
+     "keys": 3
+    },
+    {
+     "role": "slave",
+     "cpu": 1.6,
+     "rssMb": 14.2,
+     "usedMb": 2.3,
+     "clients": 8,
+     "keys": 3
+    },
+    {
+     "role": "slave",
+     "cpu": 1.6,
+     "rssMb": 14.1,
+     "usedMb": 2.2,
+     "clients": 8,
+     "keys": 3
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": 50,
+     "rssMb": 223
+    },
+    {
+     "cpu": 24.2,
+     "rssMb": 187.9
+    },
+    {
+     "cpu": 23.8,
+     "rssMb": 187.8
+    }
+   ],
+   "mongoConn": 66,
+   "loadavg": 8.73,
+   "genLagMs": 1
+  },
+  {
+   "t": 46,
+   "be": [
+    {
+     "cpu": 2.9,
+     "rssMb": 185.2,
+     "fds": 71,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1565,
+      "sum": 37547,
+      "max": 626,
+      "avg": 24
+     }
+    },
+    {
+     "cpu": 2.9,
+     "rssMb": 188.4,
+     "fds": 75,
+     "rooms": 17,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1557,
+      "sum": 34841,
+      "max": 549,
+      "avg": 22
+     }
+    },
+    {
+     "cpu": 2.9,
+     "rssMb": 184.7,
+     "fds": 70,
+     "rooms": 16,
+     "http5xx": 0,
+     "fenceLost": 0,
+     "persistFail": 0,
+     "redisUp": 1,
+     "redisReconn": 0,
+     "sockRL": 0,
+     "lockWait": {
+      "count": 1517,
+      "sum": 33927,
+      "max": 715,
+      "avg": 22
+     }
+    }
+   ],
+   "redis": [
+    {
+     "role": "master",
+     "cpu": 0.7,
+     "rssMb": 14.2,
+     "usedMb": 2.6,
+     "clients": 16,
+     "keys": 0
+    },
+    {
+     "role": "slave",
+     "cpu": 0.7,
+     "rssMb": 14.2,
+     "usedMb": 2.3,
+     "clients": 8,
+     "keys": 0
+    },
+    {
+     "role": "slave",
+     "cpu": 0,
+     "rssMb": 14.1,
+     "usedMb": 2.3,
+     "clients": 8,
+     "keys": 0
+    }
+   ],
+   "mongo": [
+    {
+     "cpu": 6.5,
+     "rssMb": 223.5
+    },
+    {
+     "cpu": 3.6,
+     "rssMb": 188.5
+    },
+    {
+     "cpu": 4.3,
+     "rssMb": 188.2
+    }
+   ],
+   "mongoConn": 66,
+   "loadavg": 8.73,
+   "genLagMs": 0
+  }
+ ]
+}

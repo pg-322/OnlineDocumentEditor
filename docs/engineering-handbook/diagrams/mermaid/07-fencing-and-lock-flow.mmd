@@ -1,0 +1,16 @@
+flowchart TD
+    Req["Locked Operation\n(applyClientUpdate / sync / flush / restore)"]
+    LocalQ["Layer 1: coordination.js\nIn-process Promise queue (local Map)"]
+    RedisL["Layer 2: Redis Lease\nSET ode:lock:docId token NX PX 15000\nRenew every TTL/3; Fail closed if down"]
+    FenceAcq["Layer 3a: fencing.acquire(docId)\n$inc collabFence in MongoDB (w:majority)"]
+    ALS["lockContext.run(docId, { fence, enforced })\nStored in AsyncLocalStorage"]
+    Claim["Layer 3b: assertHolder(append-claim, w:1)\nCheck collabFence == mine AND restoreCount == epoch"]
+    Insert["CollabUpdate.create({ docId, epoch, seq, update })\nUnique partial index {documentId, epoch, seq}"]
+    Commit["Layer 3c: assertHolder(append-commit, w:majority)\nProves ownership survived until AFTER insert"]
+    Ok["Return { ok: true, relay: true }"]
+    Lost["FENCE_LOST / E11000\ndiscardRoom() -> Return { ok: false, code: persist }\n(If keptRow in current epoch: relay:true to peers, no ack)"]
+
+    Req --> LocalQ --> RedisL --> FenceAcq --> ALS --> Claim --> Insert --> Commit --> Ok
+    Claim -->|matchedCount != 1| Lost
+    Insert -->|E11000 dup seq| Lost
+    Commit -->|matchedCount != 1| Lost

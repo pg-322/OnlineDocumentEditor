@@ -1,0 +1,411 @@
+{
+  "topology": {
+    "redis": "redis-server (see redisVersion): 1 primary + 2 replicas + 3 sentinels, requirepass on data nodes and sentinels, AOF appendfsync always",
+    "mongo": "3 x mongod (replica set rs0)",
+    "backends": 3,
+    "redisNodePorts": [
+      44475,
+      43803,
+      39207
+    ],
+    "sentinelPorts": [
+      41715,
+      46069,
+      43837
+    ],
+    "initialPrimaryPort": 44475
+  },
+  "failovers": [
+    {
+      "label": "primary SIGKILL with three backends attached",
+      "killedPort": 44475,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 39207,
+      "promotionMs": 2352,
+      "switchMasterLines": 3,
+      "sentinelLog": [
+        "s0: 05 Nov 2026 19:46:34.334 # +sdown master mymaster 127.0.0.1 44475",
+        "s0: 05 Nov 2026 19:46:35.430 # +odown master mymaster 127.0.0.1 44475 #quorum 3/2",
+        "s0: 05 Nov 2026 19:46:35.547 # +switch-master mymaster 127.0.0.1 44475 127.0.0.1 39207",
+        "s1: 05 Nov 2026 19:46:34.376 # +sdown master mymaster 127.0.0.1 44475",
+        "s1: 05 Nov 2026 19:46:34.432 # +odown master mymaster 127.0.0.1 44475 #quorum 3/2",
+        "s1: 05 Nov 2026 19:46:34.535 # +elected-leader master mymaster 127.0.0.1 44475",
+        "s1: 05 Nov 2026 19:46:34.619 * +failover-state-send-slaveof-noone slave 127.0.0.1:39207 127.0.0.1 39207 @ mymaster 127.0.0.1 44475",
+        "s1: 05 Nov 2026 19:46:35.465 # +promoted-slave slave 127.0.0.1:39207 127.0.0.1 39207 @ mymaster 127.0.0.1 44475",
+        "s1: 05 Nov 2026 19:46:36.576 # +switch-master mymaster 127.0.0.1 44475 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:46:34.373 # +sdown master mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:46:34.456 # +odown master mymaster 127.0.0.1 44475 #quorum 2/2",
+        "s2: 05 Nov 2026 19:46:35.548 # +switch-master mymaster 127.0.0.1 44475 127.0.0.1 39207"
+      ]
+    },
+    {
+      "label": "failover between an update and its retry",
+      "killedPort": 44475,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 43803,
+      "promotionMs": 2365,
+      "switchMasterLines": 3,
+      "sentinelLog": [
+        "s2: 05 Nov 2026 19:46:34.456 # +odown master mymaster 127.0.0.1 44475 #quorum 2/2",
+        "s2: 05 Nov 2026 19:46:35.548 # +switch-master mymaster 127.0.0.1 44475 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:46:48.528 # +sdown master mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:46:48.584 # +odown master mymaster 127.0.0.1 39207 #quorum 2/2",
+        "s2: 05 Nov 2026 19:46:48.642 # +elected-leader master mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:46:48.713 * +failover-state-send-slaveof-noone slave 127.0.0.1:44475 127.0.0.1 44475 @ mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:46:49.614 # +promoted-slave slave 127.0.0.1:44475 127.0.0.1 44475 @ mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:46:50.719 # +switch-master mymaster 127.0.0.1 39207 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:08.626 # +sdown master mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:08.703 # +odown master mymaster 127.0.0.1 44475 #quorum 2/2",
+        "s2: 05 Nov 2026 19:47:08.795 # +elected-leader master mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:08.858 * +failover-state-send-slaveof-noone slave 127.0.0.1:43803 127.0.0.1 43803 @ mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:09.761 # +promoted-slave slave 127.0.0.1:43803 127.0.0.1 43803 @ mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:10.938 # +switch-master mymaster 127.0.0.1 44475 127.0.0.1 43803"
+      ]
+    },
+    {
+      "label": "failover between lock acquisitions",
+      "killedPort": 43803,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 39207,
+      "promotionMs": 2344,
+      "switchMasterLines": 3,
+      "sentinelLog": [
+        "s2: 05 Nov 2026 19:46:48.584 # +odown master mymaster 127.0.0.1 39207 #quorum 2/2",
+        "s2: 05 Nov 2026 19:46:48.642 # +elected-leader master mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:46:48.713 * +failover-state-send-slaveof-noone slave 127.0.0.1:44475 127.0.0.1 44475 @ mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:46:49.614 # +promoted-slave slave 127.0.0.1:44475 127.0.0.1 44475 @ mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:46:50.719 # +switch-master mymaster 127.0.0.1 39207 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:08.626 # +sdown master mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:08.703 # +odown master mymaster 127.0.0.1 44475 #quorum 2/2",
+        "s2: 05 Nov 2026 19:47:08.795 # +elected-leader master mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:08.858 * +failover-state-send-slaveof-noone slave 127.0.0.1:43803 127.0.0.1 43803 @ mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:09.761 # +promoted-slave slave 127.0.0.1:43803 127.0.0.1 43803 @ mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:10.938 # +switch-master mymaster 127.0.0.1 44475 127.0.0.1 43803",
+        "s2: 05 Nov 2026 19:47:22.599 # +sdown master mymaster 127.0.0.1 43803",
+        "s2: 05 Nov 2026 19:47:22.700 # +odown master mymaster 127.0.0.1 43803 #quorum 3/2",
+        "s2: 05 Nov 2026 19:47:23.819 # +switch-master mymaster 127.0.0.1 43803 127.0.0.1 39207"
+      ]
+    },
+    {
+      "label": "failover with only two Sentinels",
+      "killedPort": 39207,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 43803,
+      "promotionMs": 2236,
+      "switchMasterLines": 2,
+      "sentinelLog": [
+        "s2: 05 Nov 2026 19:47:08.703 # +odown master mymaster 127.0.0.1 44475 #quorum 2/2",
+        "s2: 05 Nov 2026 19:47:08.795 # +elected-leader master mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:08.858 * +failover-state-send-slaveof-noone slave 127.0.0.1:43803 127.0.0.1 43803 @ mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:09.761 # +promoted-slave slave 127.0.0.1:43803 127.0.0.1 43803 @ mymaster 127.0.0.1 44475",
+        "s2: 05 Nov 2026 19:47:10.938 # +switch-master mymaster 127.0.0.1 44475 127.0.0.1 43803",
+        "s2: 05 Nov 2026 19:47:22.599 # +sdown master mymaster 127.0.0.1 43803",
+        "s2: 05 Nov 2026 19:47:22.700 # +odown master mymaster 127.0.0.1 43803 #quorum 3/2",
+        "s2: 05 Nov 2026 19:47:23.819 # +switch-master mymaster 127.0.0.1 43803 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:47:37.243 # +sdown master mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:47:37.306 # +odown master mymaster 127.0.0.1 39207 #quorum 2/2",
+        "s2: 05 Nov 2026 19:47:37.380 # +elected-leader master mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:47:37.447 * +failover-state-send-slaveof-noone slave 127.0.0.1:43803 127.0.0.1 43803 @ mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:47:38.331 # +promoted-slave slave 127.0.0.1:43803 127.0.0.1 43803 @ mymaster 127.0.0.1 39207",
+        "s2: 05 Nov 2026 19:47:39.419 # +switch-master mymaster 127.0.0.1 39207 127.0.0.1 43803"
+      ]
+    }
+  ],
+  "steps": {
+    "normal": "3 clients on 3 instances converged",
+    "failoverAndRecovery": {
+      "promotedPort": 39207,
+      "afterPromotionEditAcknowledged": true
+    },
+    "lostLockKey": {
+      "fenceHeldByStaleHolder": 3,
+      "fenceAfterNewOwner": 4,
+      "lockKeyOnPrimaryBefore": true,
+      "replicasThatAckedLock": 0,
+      "lockKeyOnPromotedPrimary": null,
+      "staleAck": {
+        "ok": false,
+        "code": "persist",
+        "error": "The server could not store this change"
+      },
+      "promotedPort": 44475
+    },
+    "staleMaterialize": "restored content preserved",
+    "staleRestore": {
+      "staleStatus": 409,
+      "epoch": 1
+    },
+    "duplicates": {
+      "rowsStored": 2
+    },
+    "fenceMonotonic": {
+      "beforeFailover": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "afterFailover": 14
+    },
+    "termination": {
+      "sigtermExitCode": 0,
+      "killedInstance1Signal": "SIGKILL",
+      "restarted": true
+    },
+    "sentinelRestart": {
+      "failoverWithTwoSentinelsPromotedPort": 43803
+    },
+    "failClosed": {
+      "readyDuringOutage": 503,
+      "ackDuringOutage": {
+        "ok": false,
+        "code": "error",
+        "error": "Update failed"
+      },
+      "newInstanceExit": {
+        "code": 1,
+        "signal": null
+      }
+    },
+    "fenceNeverDecreasedAcrossSamples": true
+  },
+  "fenceTimelines": {
+    "6aecdd18b7e17544179d9eb0": [
+      0,
+      2,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "6aecdd19b7e17544179d9ec1": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9
+    ],
+    "6aecdd26b7e17544179d9f55": [
+      2,
+      3,
+      4,
+      7,
+      8,
+      9,
+      10
+    ],
+    "6aecdd35b7e17544179d9ffe": [
+      0,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "6aecdd39b7e17544179da032": [
+      1,
+      5,
+      6,
+      8
+    ],
+    "6aecdd3bb7e17544179da057": [
+      2,
+      6,
+      8,
+      9
+    ],
+    "6aecdd49b7e17544179da0ee": [
+      2,
+      5,
+      9,
+      12,
+      14
+    ],
+    "6aecdd56b7e17544179da199": [
+      3,
+      4,
+      5,
+      8,
+      9,
+      11,
+      12
+    ],
+    "6aecdd58b7e17544179da1b9": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "6aecdd65b7e17544179da24d": [
+      2,
+      3,
+      5
+    ]
+  },
+  "backendWarnErrorLogLines": {
+    "0": [
+      "{\"t\":\"2026-11-05T19:47:08.543Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:08.544Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:08.644Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:44475\"}",
+      "{\"t\":\"2026-11-05T19:47:08.647Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:44475\"}",
+      "{\"t\":\"2026-11-05T19:47:09.147Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:44475\"}",
+      "{\"t\":\"2026-11-05T19:47:09.148Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:44475\"}",
+      "{\"t\":\"2026-11-05T19:47:09.750Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:44475\"}",
+      "{\"t\":\"2026-11-05T19:47:09.752Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:44475\"}",
+      "{\"t\":\"2026-11-05T19:47:10.451Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:10.452Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:21.622Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:21.622Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:21.829Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:21.829Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:22.133Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:22.133Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:22.534Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:22.534Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:22.639Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:22.639Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:23.142Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:23.143Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:23.745Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:23.745Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:43803\"}",
+      "{\"t\":\"2026-11-05T19:47:24.445Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:24.445Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:36.265Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.265Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.472Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.480Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.773Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:36.781Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:36.876Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.885Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.280Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.290Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.780Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:37.790Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:37.883Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.896Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:49.899Z\",\"level\":\"error\",\"event\":\"collab.update_failed\",\"documentId\":\"6aecdd65b7e17544179da24d\",\"error\":\"Stream isn't writeable and enableOfflineQueue options is false\"}",
+      "{\"t\":\"2026-11-05T19:47:49.985Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:49.985Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.087Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 200ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.087Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 200ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.124Z\",\"level\":\"error\",\"event\":\"collab.materialize_failed\",\"documentId\":\"6aecdd65b7e17544179da24d\",\"error\":\"Stream isn't writeable and enableOfflineQueue options is false\"}",
+      "{\"t\":\"2026-11-05T19:47:50.289Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 300ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.289Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 300ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.591Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 400ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.591Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 400ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.993Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 500ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.993Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 500ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.494Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 600ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.495Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 600ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.096Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 700ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.097Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 700ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.798Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 800ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.799Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 800ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.602Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 900ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.602Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 900ms. Last error: Connection is closed.\"}"
+    ],
+    "1": [
+      "{\"t\":\"2026-11-05T19:47:36.267Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.268Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.405Z\",\"level\":\"error\",\"event\":\"collab.materialize_failed\",\"documentId\":\"6aecdd58b7e17544179da1b9\",\"error\":\"Stream isn't writeable and enableOfflineQueue options is false\"}",
+      "{\"t\":\"2026-11-05T19:47:36.477Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.478Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.778Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:36.778Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:36.884Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.886Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.293Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.293Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.794Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:37.794Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:37.898Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.898Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:49.988Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:49.988Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.090Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 200ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.091Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 200ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.292Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 300ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.293Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 300ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.599Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 400ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.599Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 400ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.010Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 500ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.010Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 500ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.514Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 600ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.514Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 600ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.117Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 700ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.117Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 700ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.819Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 800ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.819Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 800ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.623Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 900ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.623Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 900ms. Last error: Connection is closed.\"}"
+    ],
+    "2": [
+      "{\"t\":\"2026-11-05T19:47:36.268Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.269Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.479Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.479Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.780Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:36.780Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:36.884Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:36.886Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.290Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.292Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.791Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:37.792Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms.\"}",
+      "{\"t\":\"2026-11-05T19:47:37.895Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:37.895Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"connect ECONNREFUSED 127.0.0.1:39207\"}",
+      "{\"t\":\"2026-11-05T19:47:49.986Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:49.986Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.088Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 200ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.088Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 200ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.290Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 300ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.293Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 300ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.598Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 400ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.598Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 400ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.000Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 500ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.000Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 500ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.501Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 600ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.501Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 600ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.105Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 700ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.105Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 700ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.808Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 800ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.808Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 800ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.610Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 900ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.611Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 900ms. Last error: Connection is closed.\"}"
+    ],
+    "3": [
+      "{\"t\":\"2026-11-05T19:47:50.321Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.322Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 100ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.425Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 200ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.425Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 200ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.627Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 300ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.627Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 300ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.928Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 400ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:50.929Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 400ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.332Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 500ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.332Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 500ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.835Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 600ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:51.835Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 600ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.439Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 700ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:52.439Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 700ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.141Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 800ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.141Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 800ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.944Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 900ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:53.944Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"All sentinels are unreachable. Retrying from scratch after 900ms. Last error: Connection is closed.\"}",
+      "{\"t\":\"2026-11-05T19:47:54.298Z\",\"level\":\"error\",\"event\":\"server.start_failed\",\"error\":\"Redis (sentinel) not reachable within 4000 ms\"}"
+    ],
+    "4": [
+      "{\"t\":\"2026-11-05T19:48:01.545Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"pub\",\"mode\":\"sentinel\",\"error\":\"WRONGPASS invalid username-password pair or user is disabled.\"}",
+      "{\"t\":\"2026-11-05T19:48:01.548Z\",\"level\":\"warn\",\"event\":\"redis.error\",\"client\":\"lock\",\"mode\":\"sentinel\",\"error\":\"WRONGPASS invalid username-password pair or user is disabled.\"}",
+      "{\"t\":\"2026-11-05T19:48:01.550Z\",\"level\":\"error\",\"event\":\"server.start_failed\",\"error\":\"Connection is closed.\"}"
+    ]
+  }
+}

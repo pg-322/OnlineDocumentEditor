@@ -1,0 +1,14 @@
+flowchart TD
+    Select["User Selects Text [index, length]"] --> Make["makeAnchor(ytext, epoch, index, length)\nstart=RelPos(index, assoc=0), end=RelPos(index+len, assoc=-1)"]
+    Make --> Post["POST /comments { position, anchor, quote }"]
+    Post --> Validate{"validRelative(start/end)\nand sent.epoch == currentEpoch?"}
+    Validate -->|No| Err409["400 Invalid / 409 Restored"]
+    Validate -->|Yes| SaveC["Comment.create() + emit comments-changed"]
+    SaveC --> GetC["GET /comments/:documentId -> collab.resolveComments()"]
+    GetC --> EpochChk{"anchor.epoch == room.epoch?"}
+    EpochChk -->|Same Epoch| Live["createAbsolutePositionFromRelativePosition()\nFollows concurrent inserts/deletes"]
+    Live -->|e > s| Active["position: {index: s, length: e-s}, orphaned: false"]
+    Live -->|e <= s or null| Orphan["position: null, orphaned: true (quote preserved)"]
+    EpochChk -->|After Restore (New Epoch)| QuoteSearch["findQuote(indexText, c.quote, hint)"]
+    QuoteSearch -->|Found| ReAnchor["anchorForRange() -> upgrade Comment anchor"]
+    QuoteSearch -->|Not Found| Orphan

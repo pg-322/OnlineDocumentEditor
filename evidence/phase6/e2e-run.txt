@@ -1,0 +1,46 @@
+deploy e2e: api=http://localhost:8081
+PASS  lb ready (both backends, mongo, redis)
+PASS  create document  status=201
+PASS  share with B as editor
+PASS  A joins as owner / B as editor
+PASS  edit acknowledged after persistence
+PASS  B receives A's edit
+PASS  B edit acknowledged; A converges
+PASS  create anchored comment  status=201 {"documentId":"6af0d20329dcc44840cfdaf5","userId":{"_id":"6af0d20314025ba84f8d9e
+PASS  collaborator lists comments
+PASS  create named version  status=201
+PASS  version listed  [{"_id":"6af0d2048feb4bbb9cf73c75","documentId":"6af0d20329dcc44840cfdaf5","editedBy":{"_id":"6af0d20314025ba84f8d9eb8",
+PASS  restore version  status=201 {"version":{"_id":"6af0d2048feb4bbb9cf73c7b","documentId":"6af0d20329dcc44840cfdaf5","editedBy":{"_i
+PASS  after restore the later text is gone, earlier text kept  "\nHello from A. Reply from B.\n"
+PASS  PDF export (collaborator) via renderer  status=200 bytes=14898
+PASS  PDF denied to a stranger
+PASS  PDF: stranger gets 403/404, no PDF  status=404
+PASS  hostile content exports safely (no fetch, no leak)  status=200
+PASS  ownership transfer A -> B  status=200
+PASS  B is now owner; A downgraded
+PASS  old owner can no longer transfer
+PASS  pre-restart edit acknowledged
+PASS  stack ready again after restart backend1
+PASS  after restart backend1: acknowledged edit present exactly once  count=1
+PASS  PDF works after restart backend1  status=200
+PASS  stack ready again after restart backend2
+PASS  after restart backend2: acknowledged edit present exactly once  count=1
+PASS  PDF works after restart backend2  status=200
+PASS  stack ready again after restart renderer
+PASS  after restart renderer: acknowledged edit present exactly once  count=1
+PASS  PDF works after restart renderer  status=200
+PASS  stack ready again after restart render-proxy
+PASS  after restart render-proxy: acknowledged edit present exactly once  count=1
+PASS  PDF works after restart render-proxy  status=200
+PASS  stack ready again after restart redis
+PASS  after restart redis: acknowledged edit present exactly once  count=1
+PASS  PDF works after restart redis  status=200
+PASS  stack ready again after restart mongo
+PASS  after restart mongo: acknowledged edit present exactly once  count=1
+PASS  PDF works after restart mongo  status=200
+PASS  renderer down: PDF answers 503 (explicit, no hang), app still ready  status=503
+PASS  renderer down: collaboration unaffected
+PASS  renderer back: PDF works again  status=200
+info: backend shutdown/flush log lines: 3
+# pass 42
+# fail 0

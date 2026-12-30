@@ -1,0 +1,10 @@
+PASS  SPA served by deployed frontend loads the document in two browsers
+PASS  browser B sees A's typing (collaboration through deployed lb/backends)
+PASS  browser A sees B's typing
+PASS  PDF downloaded from the UI is a real PDF  bytes=17067
+PASS  PDF contains the collaboratively typed text  "Browser deploy mifxd\n\nOverview\nBody text. Typed in browser A. Typed in B.\n\n\f"
+PASS  comment created through the UI is stored (with anchor)
+PASS  collaborator B sees the comment after opening the document (anchored comment list)
+PASS  no failed requests to our own origins; no page/console errors (only sandbox-blocked Google/font hosts excluded)  {"external":[],"consoleErrs":[],"blockedExternal":3}
+# pass 8
+# fail 0

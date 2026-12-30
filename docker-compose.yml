@@ -1,0 +1,182 @@
+# Online Document Editor - production-style stack:
+#   lb (nginx :8080 web, :8081 api) -> frontend (static) / backend1 + backend2 -> mongo + redis
+# Usage:  cp .env.example .env   # fill in the secrets (never commit .env)
+#         docker compose up -d --build
+# Only the load balancer publishes ports. MongoDB and Redis are reachable on the internal network only.
+name: ode
+
+x-backend: &backend
+  build:
+    context: ./backend
+  image: ode-backend:local
+  restart: unless-stopped
+  stop_grace_period: 20s            # > SHUTDOWN_TIMEOUT_MS (15s): the app flushes rooms to MongoDB on SIGTERM
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true                   # Phase 6: the app writes nothing to its filesystem
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001,mode=1777"]
+  mem_limit: ${BACKEND_MEM_LIMIT:-768m}
+  pids_limit: 512
+  environment: &backend-env
+    PORT: "3000"
+    NODE_ENV: production
+    MONGO_URI: mongodb://${MONGO_APP_USER:-ode_app}:${MONGO_APP_PASSWORD:?MONGO_APP_PASSWORD must be set in .env}@mongo:27017/${MONGO_DB:-online-document-editor}?authSource=${MONGO_DB:-online-document-editor}
+    REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}@redis:6379
+    JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    CLIENT_ORIGIN: ${PUBLIC_WEB_ORIGIN:-http://localhost:8080}
+    TRUST_PROXY: "1"                # exactly one proxy hop (the lb)
+    METRICS_TOKEN: ${METRICS_TOKEN:-}
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    LOCK_TTL_MS: ${LOCK_TTL_MS:-15000}
+    SHUTDOWN_TIMEOUT_MS: "15000"
+    PDF_RENDERER_URL: http://render-proxy:3100          # PDF export runs in the isolated renderer container (no browser in this image)
+    PDF_RENDERER_TOKEN: ${PDF_RENDERER_TOKEN:?PDF_RENDERER_TOKEN must be set in .env (at least 32 chars)}
+  depends_on:
+    render-proxy: { condition: service_healthy }
+    mongo: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  # Isolated PDF renderer (Phase 6). Untrusted document HTML is rendered here and nowhere else.
+  #  * only on the `render` network: internal (no egress) AND gateway_mode_ipv4=isolated (the host is not reachable via a bridge gateway);
+  #    it is NOT on the default network, so it cannot reach mongo, redis or the backends' other ports; nothing is published;
+  #  * unprivileged uid, read-only root, tmpfs /tmp owned by that uid, no capabilities, no-new-privileges, memory/CPU/pids limits;
+  #  * its only secret is the bearer token the backends present.
+  renderer:
+    build:
+      context: .
+      dockerfile: renderer/Dockerfile
+    image: ode-renderer:local
+    restart: unless-stopped
+    init: true                      # reaps Chromium child processes (PID 1 would otherwise leak zombies until pids_limit is hit)
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m,uid=10001,gid=10001,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    memswap_limit: 768m
+    cpus: 1.0
+    pids_limit: 256
+    environment:
+      RENDERER_TOKEN: ${PDF_RENDERER_TOKEN:?PDF_RENDERER_TOKEN must be set in .env (at least 32 chars)}
+      PDF_CONCURRENCY: "2"
+    networks: [render]
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  # The only bridge between the default network and the render network. Backends talk to it; the renderer can only see it (not the backends).
+  render-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,uid=101,gid=101,mode=1777
+      - /var/cache/nginx:rw,size=16m,uid=101,gid=101
+      - /var/run:rw,size=1m,uid=101,gid=101
+    user: "101:101"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+    volumes:
+      - ./deploy/nginx-render-proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [default, render]
+    depends_on:
+      renderer: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3100/health >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD must be set in .env}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-online-document-editor}
+      MONGO_APP_USER: ${MONGO_APP_USER:-ode_app}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?MONGO_APP_PASSWORD must be set in .env}
+      MONGO_DB: ${MONGO_DB:-online-document-editor}
+    volumes:
+      - mongo-data:/data/db                                         # persistent data
+      - ./deploy/mongo-init.js:/docker-entrypoint-initdb.d/10-app-user.js:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' | grep -q 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    stop_grace_period: 30s
+
+  redis:
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --appendfsync everysec"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend1:
+    <<: *backend
+  backend2:
+    <<: *backend
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_API_BASE_URL: ${PUBLIC_API_ORIGIN:-http://localhost:8081}
+        REACT_APP_SOCKET_URL: ${PUBLIC_API_ORIGIN:-http://localhost:8081}
+        REACT_APP_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    image: ode-frontend:local
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+
+  lb:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+      - "${API_PORT:-8081}:8081"
+    volumes:
+      - ./deploy/nginx-lb.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      frontend: { condition: service_healthy }
+      backend1: { condition: service_healthy }
+      backend2: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/lb-health >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    stop_grace_period: 10s
+
+networks:
+  default: {}
+  render:
+    internal: true                  # no route to the outside world
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated   # no gateway IP: the container cannot reach host services (verified, Phase 6)
+
+volumes:
+  mongo-data:
+  redis-data:

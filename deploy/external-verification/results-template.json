@@ -1,0 +1,348 @@
+{
+  "note": "Fill via record.js add; every status must be one of VERIFIED, FAILED, BLOCKED, UNTESTED, PARTIALLY_VERIFIED",
+  "statuses": [
+    "VERIFIED",
+    "FAILED",
+    "BLOCKED",
+    "UNTESTED",
+    "PARTIALLY_VERIFIED"
+  ],
+  "items": [
+    {
+      "id": "build.base-images",
+      "group": "Build",
+      "title": "Base images pulled; names + immutable digests recorded",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "build.backend",
+      "group": "Build",
+      "title": "backend/Dockerfile builds",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "build.renderer",
+      "group": "Build",
+      "title": "renderer/Dockerfile builds",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "build.frontend",
+      "group": "Build",
+      "title": "frontend/Dockerfile builds (production SPA + CSP)",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "images.inspect",
+      "group": "Images",
+      "title": "Automated container/image hardening inspection (02-verify-images.sh)",
+      "substitute_baseline": "container-inspect evidence (substitute)",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "mongo.init",
+      "group": "MongoDB",
+      "title": "Official mongo:7.0 + mongosh init: fresh init, idempotent, member-down, restart/rejoin, keyfile auth",
+      "substitute_baseline": "node twin of the init script on substitute: topology/election/rejoin only",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "suite.renderer-probes",
+      "group": "Suites",
+      "title": "Renderer hostile-document probes (16)",
+      "substitute_baseline": "16/16 substitute-image baseline (NOT a shipped-image result)",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "suite.stack-smoke",
+      "group": "Suites",
+      "title": "Stack smoke (24)",
+      "substitute_baseline": "24/24 substitute-image baseline (NOT a shipped-image result)",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "suite.deploy-e2e",
+      "group": "Suites",
+      "title": "Deployment E2E (42)",
+      "substitute_baseline": "42/42 substitute-image baseline (NOT a shipped-image result)",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "suite.browser-e2e",
+      "group": "Suites",
+      "title": "Browser E2E (qa/browser-deploy.js)",
+      "substitute_baseline": "15/15 substitute-image baseline (NOT a shipped-image result)",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "suite.ha-failover",
+      "group": "Suites",
+      "title": "HA failover (15)",
+      "substitute_baseline": "15/15 substitute-image baseline (NOT a shipped-image result)",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "suite.ha-resilience",
+      "group": "Suites",
+      "title": "HA resilience (54)",
+      "substitute_baseline": "54/54 substitute-image baseline (NOT a shipped-image result)",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "suite.backend-regression",
+      "group": "Suites",
+      "title": "Full backend regression",
+      "substitute_baseline": "245/245, 0 skipped (application code; real mongod/redis processes)",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "suite.frontend-regression",
+      "group": "Suites",
+      "title": "Full frontend regression",
+      "substitute_baseline": "53/53",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "suite.frontend-build",
+      "group": "Suites",
+      "title": "Frontend production build",
+      "substitute_baseline": "compiled successfully",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "partition.mongo-primary",
+      "group": "Partition",
+      "title": "MongoDB primary isolated",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "partition.mongo-secondary",
+      "group": "Partition",
+      "title": "MongoDB secondary isolated",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "partition.redis-primary",
+      "group": "Partition",
+      "title": "Redis primary isolated",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "partition.redis-replica",
+      "group": "Partition",
+      "title": "Redis replica isolated",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "partition.sentinel-quorum-loss",
+      "group": "Partition",
+      "title": "Sentinel quorum loss (+ primary loss: no promotion, fail closed)",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "partition.backend-mongo",
+      "group": "Partition",
+      "title": "Backend-to-MongoDB partition",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "partition.backend-redis",
+      "group": "Partition",
+      "title": "Backend-to-Redis partition",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "tls.https",
+      "group": "TLS",
+      "title": "HTTPS termination + certificate",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "tls.hsts",
+      "group": "TLS",
+      "title": "HSTS only under HTTPS",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "tls.cookies",
+      "group": "TLS",
+      "title": "Secure/HttpOnly/SameSite cookies after a REAL sign-in (manual)",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "tls.csrf-cors-csp",
+      "group": "TLS",
+      "title": "CSRF, CORS allowlist, CSP over HTTPS",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "tls.renewal",
+      "group": "TLS",
+      "title": "Certificate renewal/expiry handling (manual)",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "google.valid",
+      "group": "Google",
+      "title": "Valid real sign-in",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "google.bad-audience",
+      "group": "Google",
+      "title": "Invalid audience",
+      "substitute_baseline": "locally signed tokens only",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "google.bad-issuer",
+      "group": "Google",
+      "title": "Invalid issuer",
+      "substitute_baseline": "locally signed tokens only",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "google.bad-signature",
+      "group": "Google",
+      "title": "Invalid signature",
+      "substitute_baseline": "locally signed tokens only",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "google.expired",
+      "group": "Google",
+      "title": "Expired token",
+      "substitute_baseline": "locally signed tokens only",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "google.missing-nonce",
+      "group": "Google",
+      "title": "Missing nonce (production)",
+      "substitute_baseline": "locally signed tokens only",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "google.reused-nonce",
+      "group": "Google",
+      "title": "Reused nonce",
+      "substitute_baseline": "locally signed tokens only",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "google.cross-instance-replay",
+      "group": "Google",
+      "title": "Cross-instance nonce replay",
+      "substitute_baseline": "locally signed tokens only (5 instances)",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "google.unverified-email",
+      "group": "Google",
+      "title": "Unverified-email account linking refused",
+      "substitute_baseline": "locally signed tokens only",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "cve.backend",
+      "group": "CVE",
+      "title": "Trivy scan ode-shipped-backend:verify",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "cve.renderer",
+      "group": "CVE",
+      "title": "Trivy scan ode-shipped-renderer:verify",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "cve.frontend",
+      "group": "CVE",
+      "title": "Trivy scan ode-shipped-frontend:verify",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "cve.nginx",
+      "group": "CVE",
+      "title": "Trivy scan nginx:1.27-alpine (lb, render-proxy)",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "cve.mongo",
+      "group": "CVE",
+      "title": "Trivy scan mongo:7.0",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    },
+    {
+      "id": "cve.redis",
+      "group": "CVE",
+      "title": "Trivy scan redis:7.2-alpine",
+      "substitute_baseline": "",
+      "status": "UNTESTED",
+      "shipped_image_result": true
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Test-only override: publishes MongoDB on loopback so qa/stack-smoke.js can seed users.
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.smoke.yml up -d --build
+services:
+  mongo:
+    ports: ["127.0.0.1:27018:27017"]

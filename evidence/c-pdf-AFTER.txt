@@ -1,0 +1,56 @@
+TAP version 13
+# [dotenv@17.3.1] injecting env (0) from .env -- tip: ⚙️  write to custom object with { processEnv: myObject }
+# Compiling the template with handlebars
+# Subtest: formatting survives: headings, inline styles, links, nested + ordered + task lists, quote, code, image, unsupported embeds are named not dropped
+ok 1 - formatting survives: headings, inline styles, links, nested + ordered + task lists, quote, code, image, unsupported embeds are named not dropped
+  ---
+  duration_ms: 2638.501643
+  type: 'test'
+  ...
+# Compiling the template with handlebars
+# Subtest: a long document paginates without losing or clipping content
+ok 2 - a long document paginates without losing or clipping content
+  ---
+  duration_ms: 2955.602643
+  type: 'test'
+  ...
+# Compiling the template with handlebars
+# Compiling the template with handlebars
+# Subtest: an empty document exports a valid PDF that says so; a title-only doc keeps its title
+ok 3 - an empty document exports a valid PDF that says so; a title-only doc keeps its title
+  ---
+  duration_ms: 4967.951713
+  type: 'test'
+  ...
+# Compiling the template with handlebars
+# Subtest: permissions: stranger and anonymous are refused, a viewer may export, nothing is generated for the refused
+ok 4 - permissions: stranger and anonymous are refused, a viewer may export, nothing is generated for the refused
+  ---
+  duration_ms: 2523.086054
+  type: 'test'
+  ...
+# PDF export failed: renderer crashed
+# Compiling the template with handlebars
+# Compiling the template with handlebars
+# Compiling the template with handlebars
+# Compiling the template with handlebars
+# Compiling the template with handlebars
+# Compiling the template with handlebars
+# Compiling the template with handlebars
+# Compiling the template with handlebars
+# Compiling the template with handlebars
+# Subtest: export failure is a clean JSON error, concurrent exports are bounded, and the service recovers
+ok 5 - export failure is a clean JSON error, concurrent exports are bounded, and the service recovers
+  ---
+  duration_ms: 13376.42494
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27073.126506

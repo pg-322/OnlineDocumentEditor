@@ -1,0 +1,18 @@
+# SUBSTITUTE override for docker-compose.ha.yml (sandbox: no registries). Image provenance: see build-stack.sh. Use as:
+#   docker compose -f docker-compose.yml -f docker-compose.ha.yml -f deploy/local-substitute/compose.substitute.yml -f deploy/local-substitute/compose.ha.substitute.yml up -d
+services:
+  mongo1:
+    image: ode-mongo-ha:local
+    pull_policy: never
+    entrypoint: ["sh", "-c", "cp /ha/mongo-keyfile /data/keyfile && chmod 400 /data/keyfile && exec mongod --replSet rs0 --keyFile /data/keyfile --bind_ip_all --wiredTigerCacheSizeGB 0.5"]
+    healthcheck: { test: ["CMD", "/opt/node22/bin/node", "/app/mongo-ha-init.js"], interval: 5s, timeout: 30s, retries: 24, start_period: 15s }
+  mongo2: { image: ode-mongo-ha:local, pull_policy: never, entrypoint: ["sh", "-c", "cp /ha/mongo-keyfile /data/keyfile && chmod 400 /data/keyfile && exec mongod --replSet rs0 --keyFile /data/keyfile --bind_ip_all --wiredTigerCacheSizeGB 0.5"] }
+  mongo3: { image: ode-mongo-ha:local, pull_policy: never, entrypoint: ["sh", "-c", "cp /ha/mongo-keyfile /data/keyfile && chmod 400 /data/keyfile && exec mongod --replSet rs0 --keyFile /data/keyfile --bind_ip_all --wiredTigerCacheSizeGB 0.5"] }
+  redis1: { image: ode-redis:local, pull_policy: never }
+  redis2: { image: ode-redis:local, pull_policy: never }
+  redis3: { image: ode-redis:local, pull_policy: never }
+  sentinel1: { image: ode-redis:local, pull_policy: never }
+  sentinel2: { image: ode-redis:local, pull_policy: never }
+  sentinel3: { image: ode-redis:local, pull_policy: never }
+  backend1: { healthcheck: { test: ["CMD", "/opt/node22/bin/node", "-e", "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 10s, timeout: 3s, retries: 3, start_period: 40s } }
+  backend2: { healthcheck: { test: ["CMD", "/opt/node22/bin/node", "-e", "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 10s, timeout: 3s, retries: 3, start_period: 40s } }

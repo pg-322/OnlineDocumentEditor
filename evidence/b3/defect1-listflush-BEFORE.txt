@@ -1,0 +1,29 @@
+TAP version 13
+# Subtest: GET /documents flushes only the caller's own active rooms
+not ok 1 - GET /documents flushes only the caller's own active rooms
+  ---
+  duration_ms: 4056.51931
+  type: 'test'
+  location: '/home/claude/b3/backend/test/integration/listFlush.test.js:15:1'
+  failureType: 'testCodeFailure'
+  error: "listing one user's documents performed 9 locked operations (8 unrelated rooms are active); expected at most 1 (their own)"
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/claude/b3/backend/test/integration/listFlush.test.js:42:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4219.682319

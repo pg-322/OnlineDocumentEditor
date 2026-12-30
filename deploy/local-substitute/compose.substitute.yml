@@ -1,0 +1,22 @@
+# SUBSTITUTE override: run docker-compose.yml with locally imported images (see build-stack.sh). Never use in production.
+#   docker compose -f docker-compose.yml -f deploy/local-substitute/compose.substitute.yml up -d
+# Everything security-relevant (renderer hardening, networks, limits, ports) comes from the SHIPPED docker-compose.yml unchanged;
+# this file only swaps image sources and re-declares health checks that the shipped images define in their Dockerfiles / use tools the substitutes lack.
+x-nobuild: &nobuild { build: !reset null, pull_policy: never }
+services:
+  renderer: { <<: *nobuild, healthcheck: { test: ["CMD", "/opt/node22/bin/node", "-e", "fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 5s, timeout: 3s, retries: 12, start_period: 5s } }   # substitute: absolute node path (shipped image has node on PATH)
+  backend1: { <<: *nobuild, healthcheck: &behc { test: ["CMD", "/opt/node22/bin/node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 10s, timeout: 3s, retries: 3, start_period: 20s } }
+  backend2: { <<: *nobuild, healthcheck: *behc }
+  frontend: { <<: *nobuild, healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"], interval: 10s, timeout: 3s, retries: 3, start_period: 5s } }
+  render-proxy: { image: ode-lb:local, pull_policy: never }
+  lb: { image: ode-lb:local, pull_policy: never }
+  redis:
+    image: ode-redis:local
+    pull_policy: never
+    entrypoint: []
+    healthcheck: { test: ["CMD-SHELL", "test \"$$(redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping)\" = PONG"], interval: 5s, timeout: 3s, retries: 12 }
+  mongo:
+    image: ode-mongo:local
+    pull_policy: never
+    volumes: !override [ "mongo-data:/data/db" ]
+    healthcheck: { test: ["CMD", "/opt/node22/bin/node", "/app/mongo-health.js"], interval: 5s, timeout: 5s, retries: 12, start_period: 10s }

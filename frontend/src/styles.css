@@ -1,0 +1,14 @@
+@import "./styles/tokens.css";
+
+/* Print: only the document, on white paper */
+@page {
+  margin: 1in;
+}
+@media print {
+  html,
+  body,
+  #root {
+    height: auto;
+    background: #fff !important;
+  }
+}

@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph Client["Frontend SPA (React 18.3 + CRA 5)"]
+      RRouter["react-router-dom 7.0"]
+      Quill["Quill 2.0.3 + quill-cursors 4.1"]
+      YjsC["yjs 13.6.33 (CRDT)"]
+      SIOClient["socket.io-client 4.8.1"]
+      DraftLS["localStorage Drafts + FNV-1a Hash"]
+    end
+    subgraph Server["Backend API & Socket Tier (Node 22 + Express 5.2)"]
+      Exp["express 5.2 + helmet 8.3 + cors + rate-limit"]
+      AuthLib["google-auth-library 10.6 + jsonwebtoken 9.0"]
+      SIOServer["socket.io 4.8.3 + @socket.io/redis-adapter 8.3"]
+      YjsS["yjs 13.6.29 (Server Room Y.Doc)"]
+      ExportLibs["docx 9.6.1 + diff 8.0.4 + deltaConverters"]
+    end
+    subgraph DataInfra["Coordination, Persistence & Rendering"]
+      Mongoose["mongoose 9.3 -> MongoDB 7.0"]
+      RedisClients["redis 5.11 / ioredis 5.10 -> Redis 7.2"]
+      RendererSvc["ode-renderer (puppeteer-core 25.16 + Chromium)"]
+    end
+    Quill <-->|yQuill bindQuill| YjsC
+    YjsC <-->|yjs-update / yjs-sync| SIOClient
+    SIOClient <-->|WebSocket| SIOServer
+    SIOServer <--> YjsS
+    YjsS --> Mongoose
+    Exp --> AuthLib
+    Exp --> ExportLibs
+    ExportLibs -->|HTML| RendererSvc
+    SIOServer <--> RedisClients

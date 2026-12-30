@@ -1,0 +1,32 @@
+flowchart LR
+    Entry["server.js\n(createApp, startServer, shutdown)"]
+    Config["config/db.js, origins.js, production.js"]
+    MW["middleware/auth.js, documentAccess.js"]
+    Routes["routes/: auth, document, share, version, comment, export"]
+    Socket["sockets/collaborationSocket.js"]
+    Collab["services/collabService.js"]
+    Coord["services/coordination.js + lockContext.js + fencing.js"]
+    Versions["services/versionService.js + diffService.js + ownership.js"]
+    Export["services/pdfService.js + pdfRenderCore.js + deltaConverters.js"]
+    Sessions["services/sessions.js + access.js + textStats.js"]
+    Models["models/: User, Session, AuthNonce, Document, CollabUpdate, Version, Comment"]
+    Utils["utils/: logger, metrics, tokenBucket, clientAddress"]
+
+    Entry --> Config
+    Entry --> Routes
+    Entry --> Socket
+    Entry --> Coord
+    Routes --> MW
+    Routes --> Collab
+    Routes --> Versions
+    Routes --> Export
+    Routes --> Sessions
+    Socket --> MW
+    Socket --> Collab
+    Socket --> Utils
+    Collab --> Coord
+    Collab --> Versions
+    Collab --> Models
+    Coord --> Models
+    MW --> Sessions
+    MW --> Models

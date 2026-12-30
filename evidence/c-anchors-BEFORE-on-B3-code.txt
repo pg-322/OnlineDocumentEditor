@@ -1,0 +1,66 @@
+TAP version 13
+# Subtest: comment anchors stay on the intended content through edits, deletes, embeds, reopen and collaboration
+    # Subtest: every anchor type resolves to its content after concurrent edits on both instances, and on reopen
+    ok 1 - every anchor type resolves to its content after concurrent edits on both instances, and on reopen
+      ---
+      duration_ms: 606.442917
+      type: 'test'
+      ...
+    # Subtest: edited and deleted anchored content: shrinks, extends, orphans explicitly, never re-attaches to look-alike text
+    ok 2 - edited and deleted anchored content: shrinks, extends, orphans explicitly, never re-attaches to look-alike text
+      ---
+      duration_ms: 355.02726
+      type: 'test'
+      ...
+    # Subtest: text typed at the edges is outside the comment; text typed inside extends it; server-derived anchors behave the same
+    ok 3 - text typed at the edges is outside the comment; text typed inside extends it; server-derived anchors behave the same
+      ---
+      duration_ms: 263.699603
+      type: 'test'
+      ...
+    # Subtest: after a restore (new epoch) comments are not silently re-pointed at different text
+    not ok 4 - after a restore (new epoch) comments are not silently re-pointed at different text
+      ---
+      duration_ms: 746.443609
+      type: 'test'
+      location: '/home/claude/verify-b3/backend/test/integration/commentAnchors.test.js:149:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        comment silently drifted onto other text after restore
+        
+        '\nNort' !== 'North'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'North'
+      actual: |-
+        
+        Nort
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (/home/claude/verify-b3/backend/test/integration/commentAnchors.test.js:160:49)
+        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (/home/claude/verify-b3/backend/test/integration/commentAnchors.test.js:149:3)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..4
+not ok 1 - comment anchors stay on the intended content through edits, deletes, embeds, reopen and collaboration
+  ---
+  duration_ms: 4839.368669
+  type: 'test'
+  location: '/home/claude/verify-b3/backend/test/integration/commentAnchors.test.js:25:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 3
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4997.173807

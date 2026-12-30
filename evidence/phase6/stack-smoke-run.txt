@@ -1,0 +1,29 @@
+stack smoke: api=http://localhost:8081 web=http://localhost:8080
+PASS  web: / serves the SPA
+PASS  web: client-side route falls back to index.html
+PASS  web: SPA baked with the public API origin
+PASS  lb: /lb-health
+PASS  backend via lb: /health 200
+PASS  backend via lb: /ready 200 with mongo+redis up  {"ready":true,"shuttingDown":false,"mongo":"up","redis":"up","coordination":"standalone"}
+PASS  lb: /metrics is not exposed publicly
+PASS  api: unauthenticated /documents is 401
+PASS  responses contain no connection strings or secrets
+PASS  api: create document through lb
+PASS  api: share with editor role  status 200
+PASS  api: a stranger cannot read the private document  status 404
+PASS  lb spreads sockets: A on instance 1, B on instance 2
+PASS  both peers joined (owner / editor)  owner/editor
+PASS  edit acknowledged only after persistence (ok:true)
+PASS  B (other instance) receives A's edit
+PASS  A (other instance) receives B's edit; both converge  
+hello from A. reply from B.
+PASS  updates are persisted in MongoDB
+PASS  api: owner removes B  status 200
+PASS  B's socket (other instance) gets access-revoked
+  (instance 1 stopped in 15255 ms)
+PASS  A's socket on the stopped instance was disconnected
+PASS  lb still ready with one instance
+  (sync after instance removal took 10 ms)
+PASS  after instance removal: reconnect sees all earlier text (nothing lost)  join={"ok":true,"role":"owner","restoreCount":0} sync.ok=true sync.code=undefined text="\nhello from A. reply from B."
+PASS  after instance removal: edits still acknowledged
+SUMMARY 24 pass, 0 fail

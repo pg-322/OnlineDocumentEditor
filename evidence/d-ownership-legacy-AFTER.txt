@@ -1,0 +1,5 @@
+same test on Phase 5D code:
+    ok 5 - 5D: the LEGACY PATCH role=owner route is atomic too (...)
+# pass 6
+# fail 0
+# skipped 0

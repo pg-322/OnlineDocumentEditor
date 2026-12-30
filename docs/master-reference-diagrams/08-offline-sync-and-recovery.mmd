@@ -1,0 +1,15 @@
+flowchart TD
+    Drop["Socket Disconnects"] --> Disc["session.disconnected()\nsynced=false, needsPush=true, gen++"]
+    Disc --> EditOff["User Keeps Typing Offline\nY.Doc accumulates updates + 400ms saveDraft()"]
+    EditOff -->|Reconnect| Join["socket connect -> join-document"]
+    Join --> Sync["yjs-sync(epoch, Y.encodeStateVector(ydoc))"]
+    Sync --> Apply["applyRemote(ydoc, serverUpdate)\nPush missing = Y.encodeStateAsUpdate(ydoc, serverSV)"]
+    Apply --> Idle["onIdle -> markAcked() -> clearDraft(docId)"]
+
+    Open["Document Open (GET /documents/:id)"] --> LoadD["loadDraft(docId) from localStorage"]
+    LoadD --> Class["classifyDraft(draft, serverDoc)"]
+    Class -->|none or identical| Ready["clearDraft -> Enable Editor"]
+    Class -->|epoch match & hash match| RecDlg["RecoveryDialog (recover)"]
+    Class -->|server changed / restored| StaleDlg["RecoveryDialog (stale)"]
+    StaleDlg -->|has baseContent| Rebase["rebaseDraft(Delta, base, draft, current)\n3-way OT transform"]
+    RecDlg -->|Recover| ApplyDiff["current.diff(draft) -> q.updateContents(change, user)"]

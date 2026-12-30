@@ -1,0 +1,138 @@
+TAP version 13
+# [dotenv@17.3.1] injecting env (0) from .env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+# Compiling the template with handlebars
+# Subtest: formatting survives: headings, inline styles, links, nested + ordered + task lists, quote, code, image, unsupported embeds are named not dropped
+not ok 1 - formatting survives: headings, inline styles, links, nested + ordered + task lists, quote, code, image, unsupported embeds are named not dropped
+  ---
+  duration_ms: 2544.498769
+  type: 'test'
+  location: '/home/claude/c/backend/test/pdfExport.test.js:55:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    text missing from the PDF:
+    Formatted <report>
+    Main heading
+    Bold italic red text see the site
+          Top level A
+          Nested child A1
+          Nested grandchild A1a
+       1. Step one
+       2. Step two
+          Done task
+          Open task
+      A wise quote
+    
+     const answer = 42
+    
+    
+    
+    
+    Final line
+    
+    + actual - expected
+    
+    + [
+    +   'https://example.com/video.mp4',
+    +   'e=mc^2'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'https://example.com/video.mp4'
+    1: 'e=mc^2'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/claude/c/backend/test/pdfExport.test.js:79:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Compiling the template with handlebars
+# Subtest: a long document paginates without losing or clipping content
+not ok 2 - a long document paginates without losing or clipping content
+  ---
+  duration_ms: 2891.735386
+  type: 'test'
+  location: '/home/claude/c/backend/test/pdfExport.test.js:89:1'
+  failureType: 'testCodeFailure'
+  error: 'a long unbroken token was clipped at the page edge'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/claude/c/backend/test/pdfExport.test.js:102:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Compiling the template with handlebars
+# Subtest: an empty document exports a valid PDF that says so; a title-only doc keeps its title
+not ok 3 - an empty document exports a valid PDF that says so; a title-only doc keeps its title
+  ---
+  duration_ms: 2511.362785
+  type: 'test'
+  location: '/home/claude/c/backend/test/pdfExport.test.js:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /This document is empty/i. Input:
+    
+    'Empty one '
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Empty one '
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/claude/c/backend/test/pdfExport.test.js:109:77)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Compiling the template with handlebars
+# Subtest: permissions: stranger and anonymous are refused, a viewer may export, nothing is generated for the refused
+ok 4 - permissions: stranger and anonymous are refused, a viewer may export, nothing is generated for the refused
+  ---
+  duration_ms: 2464.790116
+  type: 'test'
+  ...
+# Subtest: export failure is a clean JSON error, concurrent exports are bounded, and the service recovers
+not ok 5 - export failure is a clean JSON error, concurrent exports are bounded, and the service recovers
+  ---
+  duration_ms: 0.555288
+  type: 'test'
+  location: '/home/claude/c/backend/test/pdfExport.test.js:122:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Cannot find module '../src/services/pdfService'
+    Require stack:
+    - /home/claude/c/backend/test/pdfExport.test.js
+  code: 'MODULE_NOT_FOUND'
+  stack: |-
+    Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    Function._load (node:internal/modules/cjs/loader:1216:25)
+    wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    Module.require (node:internal/modules/cjs/loader:1527:12)
+    require (node:internal/modules/helpers:147:16)
+    TestContext.<anonymous> (/home/claude/c/backend/test/pdfExport.test.js:123:22)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11004.137746

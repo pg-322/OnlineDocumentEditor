@@ -1,0 +1,43 @@
+{
+ "idleAntiEntropy": {
+  "syncs": 150,
+  "p50ms": 15.31,
+  "p95ms": 20.51,
+  "p99ms": 28.04,
+  "mongoOpsPerSync": 11.81,
+  "backgroundOpsPerSecNoSyncs": 3.7
+ },
+ "projection": {
+  "note": "steady state = clients / 30 s",
+  "clients100": {
+   "syncsPerSec": 3.33,
+   "mongoOpsPerSec": 39.4
+  }
+ },
+ "herd": [
+  {
+   "clients": 50,
+   "wallMs": 351,
+   "p50ms": 258,
+   "p95ms": 348,
+   "maxMs": 350,
+   "mongoOpsPerSync": 7.73
+  },
+  {
+   "clients": 50,
+   "wallMs": 267,
+   "p50ms": 202,
+   "p95ms": 262,
+   "maxMs": 267,
+   "mongoOpsPerSync": 6.56
+  },
+  {
+   "clients": 50,
+   "wallMs": 296,
+   "p50ms": 217,
+   "p95ms": 290,
+   "maxMs": 292,
+   "mongoOpsPerSync": 6.84
+  }
+ ]
+}

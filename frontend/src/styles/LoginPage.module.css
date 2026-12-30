@@ -1,0 +1,109 @@
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: radial-gradient(1200px 600px at 50% -10%, rgba(10, 132, 255, 0.08), transparent 60%), var(--bg-window);
+}
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 32px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(10, 132, 255, 0.35);
+}
+.card h1 {
+  margin: 18px 0 6px;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.sub {
+  margin: 0 0 26px;
+  color: var(--text-secondary);
+  max-width: 28ch;
+}
+.buttonSlot {
+  min-height: 44px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.google {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  color-scheme: light;
+}
+.notice,
+.error,
+.status {
+  margin-top: 14px;
+  padding: 9px 12px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  text-align: left;
+}
+.notice {
+  background: rgba(255, 179, 64, 0.12);
+  color: var(--warning);
+}
+.error {
+  background: var(--danger-soft);
+  color: #ff8a82;
+}
+.status {
+  color: var(--text-secondary);
+  text-align: center;
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+.features {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 18px 0 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.features svg {
+  color: var(--text-tertiary);
+  flex: none;
+}

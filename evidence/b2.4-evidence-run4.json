@@ -1,0 +1,351 @@
+{
+  "topology": {
+    "redis": "redis-server (see redisVersion): 1 primary + 2 replicas + 3 sentinels, requirepass on data nodes and sentinels, AOF appendfsync always",
+    "mongo": "3 x mongod (replica set rs0)",
+    "backends": 3,
+    "redisNodePorts": [
+      32917,
+      39917,
+      39517
+    ],
+    "sentinelPorts": [
+      45603,
+      36753,
+      44137
+    ],
+    "initialPrimaryPort": 32917
+  },
+  "failovers": [
+    {
+      "label": "primary SIGKILL with three backends attached",
+      "killedPort": 32917,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 39517,
+      "promotionMs": 2262,
+      "switchMasterLines": 3,
+      "sentinelLog": [
+        "s0: 05 Nov 2026 19:26:21.288 # +sdown master mymaster 127.0.0.1 32917",
+        "s0: 05 Nov 2026 19:26:22.467 # +odown master mymaster 127.0.0.1 32917 #quorum 3/2",
+        "s0: 05 Nov 2026 19:26:22.499 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39517",
+        "s1: 05 Nov 2026 19:26:21.337 # +sdown master mymaster 127.0.0.1 32917",
+        "s1: 05 Nov 2026 19:26:21.408 # +odown master mymaster 127.0.0.1 32917 #quorum 3/2",
+        "s1: 05 Nov 2026 19:26:22.499 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39517",
+        "s2: 05 Nov 2026 19:26:21.308 # +sdown master mymaster 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:26:21.398 # +odown master mymaster 127.0.0.1 32917 #quorum 2/2",
+        "s2: 05 Nov 2026 19:26:21.458 # +elected-leader master mymaster 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:26:21.559 * +failover-state-send-slaveof-noone slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:26:22.423 # +promoted-slave slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:26:23.569 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39517"
+      ]
+    },
+    {
+      "label": "failover between lock acquisitions",
+      "killedPort": 32917,
+      "killedSignal": "SIGKILL",
+      "promotedPort": 39917,
+      "promotionMs": 2366,
+      "switchMasterLines": 3,
+      "sentinelLog": [
+        "s1: 05 Nov 2026 19:27:28.558 # +promoted-slave slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+        "s1: 05 Nov 2026 19:27:28.626 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39917",
+        "s2: 05 Nov 2026 19:26:21.308 # +sdown master mymaster 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:26:21.398 # +odown master mymaster 127.0.0.1 32917 #quorum 2/2",
+        "s2: 05 Nov 2026 19:26:21.458 # +elected-leader master mymaster 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:26:21.559 * +failover-state-send-slaveof-noone slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:26:22.423 # +promoted-slave slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:26:23.569 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39517",
+        "s2: 05 Nov 2026 19:26:36.465 # +sdown master mymaster 127.0.0.1 39517",
+        "s2: 05 Nov 2026 19:26:37.556 # +odown master mymaster 127.0.0.1 39517 #quorum 3/2",
+        "s2: 05 Nov 2026 19:26:37.719 # +switch-master mymaster 127.0.0.1 39517 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:27:27.454 # +sdown master mymaster 127.0.0.1 32917",
+        "s2: 05 Nov 2026 19:27:27.530 # +odown master mymaster 127.0.0.1 32917 #quorum 3/2",
+        "s2: 05 Nov 2026 19:27:28.629 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39917"
+      ]
+    }
+  ],
+  "steps": {
+    "normal": "3 clients on 3 instances converged",
+    "failoverAndRecovery": {
+      "promotedPort": 39517,
+      "afterPromotionEditAcknowledged": true
+    },
+    "termination": {
+      "sigtermExitCode": 0,
+      "killedInstance1Signal": "SIGKILL",
+      "restarted": true
+    },
+    "failClosed": {
+      "readyDuringOutage": 503,
+      "ackDuringOutage": {
+        "ok": false,
+        "code": "error",
+        "error": "Update failed"
+      },
+      "newInstanceExit": {
+        "code": 1,
+        "signal": null
+      }
+    },
+    "fenceNeverDecreasedAcrossSamples": true
+  },
+  "failedPromotions": [
+    {
+      "label": "failover with only two Sentinels",
+      "oldPort": 39917,
+      "view": [
+        {
+          "sentinel": 1,
+          "host": "127.0.0.1",
+          "port": 32917
+        },
+        {
+          "sentinel": 2,
+          "host": "127.0.0.1",
+          "port": 32917
+        }
+      ],
+      "nodes": [
+        {
+          "i": 0,
+          "port": 32917,
+          "alive": true,
+          "repl": {
+            "role": "master",
+            "connected_slaves": 0,
+            "master_failover_state": "no-failover",
+            "master_replid": "a891ff9ac8c8dff7a3f1545c9800d3685fc094f9",
+            "master_replid2": "8d0da533fe203e4578617b7e1dae6bc77011d49d",
+            "master_repl_offset": 46029,
+            "second_repl_offset": 41987,
+            "repl_backlog_active": 1,
+            "repl_backlog_size": 1048576,
+            "repl_backlog_first_byte_offset": 21082,
+            "repl_backlog_histlen": 24948
+          }
+        },
+        {
+          "i": 1,
+          "port": 39917,
+          "alive": false,
+          "repl": null
+        },
+        {
+          "i": 2,
+          "port": 39517,
+          "alive": false,
+          "repl": null
+        }
+      ],
+      "tails": {
+        "sentinel0": [
+          "3880:X 05 Nov 2026 19:26:21.403 * Sentinel new configuration saved on disk",
+          "3880:X 05 Nov 2026 19:26:21.403 # +vote-for-leader b3ab52905ffae645a0cb4e18a6a4c3c50f9d0844 1",
+          "3880:X 05 Nov 2026 19:26:22.467 # +odown master mymaster 127.0.0.1 32917 #quorum 3/2",
+          "3880:X 05 Nov 2026 19:26:22.467 # Next failover delay: I will not start a failover before Thu Nov  5 19:26:30 2026",
+          "3880:X 05 Nov 2026 19:26:22.499 # +config-update-from sentinel b3ab52905ffae645a0cb4e18a6a4c3c50f9d0844 127.0.0.1 44137 @ mymaster 127.0.0.1 32917",
+          "3880:X 05 Nov 2026 19:26:22.499 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:22.499 * +slave slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:22.499 * +slave slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:22.501 * Sentinel new configuration saved on disk",
+          "3880:X 05 Nov 2026 19:26:23.508 # +sdown slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:24.753 # -sdown slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:36.143 # +sdown slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:36.220 # -sdown slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:36.523 # +sdown master mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:36.579 * Sentinel new configuration saved on disk",
+          "3880:X 05 Nov 2026 19:26:36.579 # +new-epoch 2",
+          "3880:X 05 Nov 2026 19:26:36.580 * Sentinel new configuration saved on disk",
+          "3880:X 05 Nov 2026 19:26:36.580 # +vote-for-leader b5c3bf7a962316931543f8e6d6a65226a65d540a 2",
+          "3880:X 05 Nov 2026 19:26:36.590 # +odown master mymaster 127.0.0.1 39517 #quorum 3/2",
+          "3880:X 05 Nov 2026 19:26:36.590 # Next failover delay: I will not start a failover before Thu Nov  5 19:26:45 2026",
+          "3880:X 05 Nov 2026 19:26:36.590 * +reboot slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:36.590 * +reboot slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:37.719 # +config-update-from sentinel b5c3bf7a962316931543f8e6d6a65226a65d540a 127.0.0.1 36753 @ mymaster 127.0.0.1 39517",
+          "3880:X 05 Nov 2026 19:26:37.719 # +switch-master mymaster 127.0.0.1 39517 127.0.0.1 32917",
+          "3880:X 05 Nov 2026 19:26:37.719 * +slave slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          "3880:X 05 Nov 2026 19:26:37.719 * +slave slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+          "3880:X 05 Nov 2026 19:26:37.721 * Sentinel new configuration saved on disk",
+          "3880:X 05 Nov 2026 19:26:38.732 # +sdown slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+          "3880:X 05 Nov 2026 19:27:27.426 # +sdown master mymaster 127.0.0.1 32917",
+          "3880:X 05 Nov 2026 19:27:27.533 * Sentinel new configuration saved on disk",
+          "3880:X 05 Nov 2026 19:27:27.533 # +new-epoch 3",
+          "3880:X 05 Nov 2026 19:27:27.534 * Sentinel new configuration saved on disk",
+          "3880:X 05 Nov 2026 19:27:27.534 # +vote-for-leader b5c3bf7a962316931543f8e6d6a65226a65d540a 3",
+          "3880:X 05 Nov 2026 19:27:28.507 # +odown master mymaster 127.0.0.1 32917 #quorum 3/2",
+          "3880:X 05 Nov 2026 19:27:28.507 # Next failover delay: I will not start a failover before Thu Nov  5 19:27:36 2026",
+          "3880:X 05 Nov 2026 19:27:28.630 # +config-update-from sentinel b5c3bf7a962316931543f8e6d6a65226a65d540a 127.0.0.1 36753 @ mymaster 127.0.0.1 32917",
+          "3880:X 05 Nov 2026 19:27:28.630 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39917",
+          "3880:X 05 Nov 2026 19:27:28.630 * +slave slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 39917",
+          "3880:X 05 Nov 2026 19:27:28.630 * +slave slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3880:X 05 Nov 2026 19:27:28.632 * Sentinel new configuration saved on disk",
+          "3880:X 05 Nov 2026 19:27:29.654 # +sdown slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3880:X 05 Nov 2026 19:27:29.654 # +sdown slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 39917",
+          "3880:X 05 Nov 2026 19:27:29.768 # -sdown slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3880:X 05 Nov 2026 19:27:39.728 * +convert-to-slave slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          ""
+        ],
+        "sentinel1": [
+          "3887:X 05 Nov 2026 19:27:27.531 # +try-failover master mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:27:27.532 * Sentinel new configuration saved on disk",
+          "3887:X 05 Nov 2026 19:27:27.532 # +vote-for-leader b5c3bf7a962316931543f8e6d6a65226a65d540a 3",
+          "3887:X 05 Nov 2026 19:27:27.533 # b3ab52905ffae645a0cb4e18a6a4c3c50f9d0844 voted for b3ab52905ffae645a0cb4e18a6a4c3c50f9d0844 3",
+          "3887:X 05 Nov 2026 19:27:27.534 # 3524e1422c85b6097a376b5acff737cb9999e358 voted for b5c3bf7a962316931543f8e6d6a65226a65d540a 3",
+          "3887:X 05 Nov 2026 19:27:27.585 # +elected-leader master mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:27:27.585 # +failover-state-select-slave master mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:27:27.641 # +selected-slave slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:27:27.641 * +failover-state-send-slaveof-noone slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:27:27.713 * +failover-state-wait-promotion slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:27:28.558 * Sentinel new configuration saved on disk",
+          "3887:X 05 Nov 2026 19:27:28.558 # +promoted-slave slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:27:28.558 # +failover-state-reconf-slaves master mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:27:28.626 # +failover-end master mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:27:28.626 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:27:28.626 * +slave slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:27:28.626 * +slave slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:27:28.629 * Sentinel new configuration saved on disk",
+          "3887:X 05 Nov 2026 19:27:29.637 # +sdown slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:27:29.637 # +sdown slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:27:29.804 # -sdown slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:12.963 # +sdown sentinel 3524e1422c85b6097a376b5acff737cb9999e358 127.0.0.1 45603 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:13.092 # +sdown master mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:13.183 # +odown master mymaster 127.0.0.1 39917 #quorum 2/2",
+          "3887:X 05 Nov 2026 19:28:13.183 # +new-epoch 4",
+          "3887:X 05 Nov 2026 19:28:13.183 # +try-failover master mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:13.184 * Sentinel new configuration saved on disk",
+          "3887:X 05 Nov 2026 19:28:13.184 # +vote-for-leader b5c3bf7a962316931543f8e6d6a65226a65d540a 4",
+          "3887:X 05 Nov 2026 19:28:13.187 # b3ab52905ffae645a0cb4e18a6a4c3c50f9d0844 voted for b5c3bf7a962316931543f8e6d6a65226a65d540a 4",
+          "3887:X 05 Nov 2026 19:28:13.237 # +elected-leader master mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:13.237 # +failover-state-select-slave master mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:13.313 # +selected-slave slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:13.313 * +failover-state-send-slaveof-noone slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:13.376 * +failover-state-wait-promotion slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:14.237 * Sentinel new configuration saved on disk",
+          "3887:X 05 Nov 2026 19:28:14.237 # +promoted-slave slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:14.237 # +failover-state-reconf-slaves master mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:14.326 # +failover-end master mymaster 127.0.0.1 39917",
+          "3887:X 05 Nov 2026 19:28:14.326 # +switch-master mymaster 127.0.0.1 39917 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:28:14.326 * +slave slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:28:14.326 * +slave slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:28:14.327 * Sentinel new configuration saved on disk",
+          "3887:X 05 Nov 2026 19:28:15.330 # +sdown slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          "3887:X 05 Nov 2026 19:28:15.330 # +sdown slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+          ""
+        ],
+        "sentinel2": [
+          "3894:X 05 Nov 2026 19:26:36.579 * Sentinel new configuration saved on disk",
+          "3894:X 05 Nov 2026 19:26:36.579 # +new-epoch 2",
+          "3894:X 05 Nov 2026 19:26:36.581 * Sentinel new configuration saved on disk",
+          "3894:X 05 Nov 2026 19:26:36.581 # +vote-for-leader b5c3bf7a962316931543f8e6d6a65226a65d540a 2",
+          "3894:X 05 Nov 2026 19:26:37.556 # +odown master mymaster 127.0.0.1 39517 #quorum 3/2",
+          "3894:X 05 Nov 2026 19:26:37.556 # Next failover delay: I will not start a failover before Thu Nov  5 19:26:45 2026",
+          "3894:X 05 Nov 2026 19:26:37.557 * +reboot slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 39517",
+          "3894:X 05 Nov 2026 19:26:37.719 # +config-update-from sentinel b5c3bf7a962316931543f8e6d6a65226a65d540a 127.0.0.1 36753 @ mymaster 127.0.0.1 39517",
+          "3894:X 05 Nov 2026 19:26:37.719 # +switch-master mymaster 127.0.0.1 39517 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:26:37.719 * +slave slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:26:37.719 * +slave slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:26:37.721 * Sentinel new configuration saved on disk",
+          "3894:X 05 Nov 2026 19:26:38.752 # +sdown slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:27:27.454 # +sdown master mymaster 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:27:27.530 # +odown master mymaster 127.0.0.1 32917 #quorum 3/2",
+          "3894:X 05 Nov 2026 19:27:27.530 # +new-epoch 3",
+          "3894:X 05 Nov 2026 19:27:27.530 # +try-failover master mymaster 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:27:27.532 * Sentinel new configuration saved on disk",
+          "3894:X 05 Nov 2026 19:27:27.532 # +vote-for-leader b3ab52905ffae645a0cb4e18a6a4c3c50f9d0844 3",
+          "3894:X 05 Nov 2026 19:27:27.533 # b5c3bf7a962316931543f8e6d6a65226a65d540a voted for b5c3bf7a962316931543f8e6d6a65226a65d540a 3",
+          "3894:X 05 Nov 2026 19:27:27.534 # 3524e1422c85b6097a376b5acff737cb9999e358 voted for b5c3bf7a962316931543f8e6d6a65226a65d540a 3",
+          "3894:X 05 Nov 2026 19:27:28.629 # +config-update-from sentinel b5c3bf7a962316931543f8e6d6a65226a65d540a 127.0.0.1 36753 @ mymaster 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:27:28.629 # +switch-master mymaster 127.0.0.1 32917 127.0.0.1 39917",
+          "3894:X 05 Nov 2026 19:27:28.630 * +slave slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 39917",
+          "3894:X 05 Nov 2026 19:27:28.630 * +slave slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3894:X 05 Nov 2026 19:27:28.632 * Sentinel new configuration saved on disk",
+          "3894:X 05 Nov 2026 19:27:29.664 # +sdown slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3894:X 05 Nov 2026 19:27:29.664 # +sdown slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 39917",
+          "3894:X 05 Nov 2026 19:27:29.791 # -sdown slave 127.0.0.1:32917 127.0.0.1 32917 @ mymaster 127.0.0.1 39917",
+          "3894:X 05 Nov 2026 19:28:12.944 # +sdown sentinel 3524e1422c85b6097a376b5acff737cb9999e358 127.0.0.1 45603 @ mymaster 127.0.0.1 39917",
+          "3894:X 05 Nov 2026 19:28:13.091 # +sdown master mymaster 127.0.0.1 39917",
+          "3894:X 05 Nov 2026 19:28:13.186 * Sentinel new configuration saved on disk",
+          "3894:X 05 Nov 2026 19:28:13.186 # +new-epoch 4",
+          "3894:X 05 Nov 2026 19:28:13.187 * Sentinel new configuration saved on disk",
+          "3894:X 05 Nov 2026 19:28:13.187 # +vote-for-leader b5c3bf7a962316931543f8e6d6a65226a65d540a 4",
+          "3894:X 05 Nov 2026 19:28:14.182 # +odown master mymaster 127.0.0.1 39917 #quorum 2/2",
+          "3894:X 05 Nov 2026 19:28:14.182 # Next failover delay: I will not start a failover before Thu Nov  5 19:28:21 2026",
+          "3894:X 05 Nov 2026 19:28:14.328 # +config-update-from sentinel b5c3bf7a962316931543f8e6d6a65226a65d540a 127.0.0.1 36753 @ mymaster 127.0.0.1 39917",
+          "3894:X 05 Nov 2026 19:28:14.328 # +switch-master mymaster 127.0.0.1 39917 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:28:14.328 * +slave slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:28:14.328 * +slave slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:28:14.330 * Sentinel new configuration saved on disk",
+          "3894:X 05 Nov 2026 19:28:15.346 # +sdown slave 127.0.0.1:39517 127.0.0.1 39517 @ mymaster 127.0.0.1 32917",
+          "3894:X 05 Nov 2026 19:28:15.346 # +sdown slave 127.0.0.1:39917 127.0.0.1 39917 @ mymaster 127.0.0.1 32917",
+          ""
+        ]
+      }
+    }
+  ],
+  "fenceTimelines": {
+    "6aecd85b4c56efb02e73e918": [
+      0,
+      3,
+      5,
+      7,
+      10
+    ],
+    "6aecd85c4c56efb02e73e929": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "6aecd86a4c56efb02e73e9c7": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "6aecd8894c56efb02e73eb05": [
+      0
+    ],
+    "6aecd89d4c56efb02e73ebd6": [
+      2,
+      6
+    ],
+    "6aecd89d4c56efb02e73ebeb": [
+      0,
+      1,
+      3
+    ],
+    "6aecd89e4c56efb02e73ebf9": [
+      0,
+      5,
+      8,
+      12
+    ],
+    "6aecd8ca4c56efb02e73edcd": [
+      3,
+      4,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "6aecd8cb4c56efb02e73edf0": [
+      1,
+      2
+    ],
+    "6aecd8ea4c56efb02e73ef24": [
+      2,
+      4,
+      5
+    ]
+  },
+  "backendWarnErrorLogLines": {
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": []
+  }
+}

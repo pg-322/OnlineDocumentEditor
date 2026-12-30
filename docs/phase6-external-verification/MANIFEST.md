@@ -1,0 +1,7 @@
+# Package manifest
+This archive is an **overlay**: extract it into the root of an extracted project tree (the Phase 6 WIP-4 checkpoint or newer; `docker-compose*.yml`, `backend/`, `frontend/`, `renderer/` must already be there) with `unzip -o phase6-external-verification-v5.zip`. Permissions are preserved by `unzip` (scripts are executable).
+
+New files: `EXTERNAL_HOST_HANDOFF.md` (repository root, runbook for the external host); `docs/phase6-external-verification/*.md`; `deploy/external-verification/` (`00-preflight.sh … 06-trivy.sh`, `lib.sh`, `record.js`, `run-regression.sh`, `mongo-init-verify.sh`, `partition-cleanup.sh`, `compose.shipped.yml`, `results-template.json`, `probe/Dockerfile`, `tls/{compose.tls.yml,nginx-tls.conf,gen-certs.sh}`, `google/get-token.html`); `qa/{ha-partition,inspect-stack,tls-verify,google-real-verify}.js`.
+**Files that REPLACE existing ones** (portability only, assertions unchanged): `qa/deploy-e2e.js` (honours `COMPOSE_FILE`), `qa/ha-failover.js` and `qa/ha-resilience.js` (`NODE_BIN`, `MONGO_SHELL=mongosh`, and the failed-write harness fix), plus the updated `.gitignore`.
+Existing files used unchanged: `qa/stack-smoke.js`, `qa/browser-deploy.js`, `deploy/local-substitute/probe-renderer.js`, `deploy/docker-compose.smoke.yml`, `deploy/ha/*`, Compose files, Dockerfiles.
+Not included on purpose: `.env`, `deploy/ha/mongo-keyfile`, TLS certificates/keys, `node_modules`, build output, evidence, any token.

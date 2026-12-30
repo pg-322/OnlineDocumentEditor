@@ -1,0 +1,56 @@
+PASS  HA stack healthy before the test
+PASS  create document
+PASS  share with editor  status=200
+PASS  checkpoint created  status=201
+PASS  restore to checkpoint (epoch bump)  status=201
+PASS  comment created  status=201
+PASS  baseline acknowledged writes
+PASS  restore epoch is 1 and a checkpoint/comment exist  {"owner":"6af69b31680b53437b540ca1","collabs":[["6af69b31c96d14029fa9f5e7","editor"]],"restore":1,"fence":60,"head":39,"versions":[1,2,3,4],"comments":1}
+PASS  lb serves REST from the surviving backend after docker kill backend1  3276 ms
+PASS  acknowledged writes resume: after abrupt backend1 kill  acked 71 -> 78
+PASS  clients reconnected (new socket sessions opened)  reopens=1
+PASS  session revocation (logout) while backend1 is down  status=200
+PASS  revoked token refused by the surviving backend via lb
+PASS  killed backend1 rejoins and is ready
+PASS  revoked token ALSO refused by the restarted backend1 (DB-backed revocation)
+PASS  revoked token cannot open a socket  refused
+PASS  fencing value monotonic (after abrupt backend kill)  60 -> 176
+PASS  lb serves REST with backend2 gracefully stopped
+PASS  acknowledged writes resume: after graceful backend2 stop  acked 140 -> 150
+PASS  backend2 rejoins and is ready
+PASS  fencing value monotonic (after graceful backend stop)  176 -> 198
+PASS  MongoDB secondary (mongo2) restart: stack fully healthy again
+PASS  acknowledged writes resume: after MongoDB secondary restart  acked 154 -> 164
+PASS  fencing value monotonic (MongoDB secondary)  198 -> 209
+PASS  Redis primary (redis3) restart: stack fully healthy again
+PASS  acknowledged writes resume: after Redis primary restart  acked 164 -> 171
+PASS  fencing value monotonic (Redis primary)  209 -> 390
+PASS  Redis replica (redis1) restart: stack fully healthy again
+PASS  acknowledged writes resume: after Redis replica restart  acked 171 -> 179
+PASS  fencing value monotonic (Redis replica)  390 -> 400
+PASS  Sentinel (sentinel1) restart: stack fully healthy again
+PASS  acknowledged writes resume: after Sentinel restart  acked 179 -> 186
+PASS  fencing value monotonic (Sentinel)  400 -> 410
+PASS  backend1 graceful restart: ready
+PASS  acknowledged writes resume: after backend1 restart  acked 190 -> 198
+PASS  fencing value monotonic (backend restart)  410 -> 427
+PASS  after backend loss + component restarts: 198 ACKNOWLEDGED writes present exactly once  missing=0 duplicated=0
+PASS  after backend loss + component restarts: revisions unique, comment kept, restore epoch intact  {"v":[1,2,3,4,5,6,7,8],"c":1,"e":1}
+PASS  after backend loss + component restarts: owner and collaborators unchanged  {"owner":"6af69b31680b53437b540ca1","collabs":[["6af69b31c96d14029fa9f5e7","editor"]],"restore":1,"fence":428,"head":205,"versions":[1,2,3,4,5,6,7,8],"comments":1}
+PASS  full stack after graceful stop (SIGTERM): MongoDB 3 members healthy + Sentinel master + both backends ready  54 s
+PASS  full stack after graceful stop (SIGTERM): fence not lower than before, same epoch/owner  fence 428 -> 429
+PASS  collaboration resumes after graceful stop (SIGTERM)
+PASS  after graceful stop (SIGTERM): 199 ACKNOWLEDGED writes present exactly once  missing=0 duplicated=0
+PASS  after graceful stop (SIGTERM): revisions unique, comment kept, restore epoch intact  {"v":[1,2,3,4,5,6,7,8,9],"c":1,"e":1}
+PASS  after graceful stop (SIGTERM): owner and collaborators unchanged  {"owner":"6af69b31680b53437b540ca1","collabs":[["6af69b31c96d14029fa9f5e7","editor"]],"restore":1,"fence":432,"head":207,"versions":[1,2,3,4,5,6,7,8,9],"comments":1}
+PASS  full stack after SIGKILL of every container (power-loss style): MongoDB 3 members healthy + Sentinel master + both backends ready  34 s
+PASS  full stack after SIGKILL of every container (power-loss style): fence not lower than before, same epoch/owner  fence 433 -> 433
+PASS  collaboration resumes after SIGKILL of every container (power-loss style)
+PASS  after SIGKILL of every container (power-loss style): 200 ACKNOWLEDGED writes present exactly once  missing=0 duplicated=0
+PASS  after SIGKILL of every container (power-loss style): revisions unique, comment kept, restore epoch intact  {"v":[1,2,3,4,5,6,7,8,9],"c":1,"e":1}
+PASS  after SIGKILL of every container (power-loss style): owner and collaborators unchanged  {"owner":"6af69b31680b53437b540ca1","collabs":[["6af69b31c96d14029fa9f5e7","editor"]],"restore":1,"fence":436,"head":208,"versions":[1,2,3,4,5,6,7,8,9],"comments":1}
+PASS  stale restore-epoch write is refused  {"ok":false,"code":"stale","error":"This document was restored to an earlier version.","restoreCount":1}
+PASS  viewer-less access control: unrelated user cannot read the document
+PASS  ownership transfer after restarts is atomic (single owner = recipient)  status=200 owner=recipient
+# pass 54
+# fail 0

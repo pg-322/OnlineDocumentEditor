@@ -1,0 +1,4 @@
+WITHOUT flags goto: none | js fetch: fetched | server hits: 2
+WITH flags    goto: net::ERR_PROXY_CONNECTION_FAILED at http://127.0.0.1:33379/x | js fetch: blocked | server hits: 0
+control: plain chrome, no flags       | goto localhost: none | js fetch: fetched | metadata IP: reached | probe hits: 3
+kernel netns ONLY (no flags, JS on)  | goto localhost: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1 | js fetch: blocked | metadata IP: net::ERR_INTERNET_DISCONNECTED at http:/ | probe hits: 0

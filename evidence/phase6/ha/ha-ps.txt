@@ -1,0 +1,15 @@
+backend1 Up 3 minutes (healthy) 
+backend2 Up 3 minutes (healthy) 
+frontend Up 4 minutes (healthy) 
+lb Up 3 minutes (healthy) 0.0.0.0:8080-8081->8080-8081/tcp
+mongo1 Up 2 minutes (healthy) 
+mongo2 Up 4 minutes 
+mongo3 Up 4 minutes 
+redis1 Up 2 minutes (healthy) 
+redis2 Up 3 minutes (healthy) 
+redis3 Up 3 minutes (healthy) 
+render-proxy Up 4 minutes (healthy) 
+renderer Up 4 minutes (healthy) 
+sentinel1 Up 4 minutes (healthy) 
+sentinel2 Up 3 minutes (healthy) 
+sentinel3 Up 3 minutes (healthy) 

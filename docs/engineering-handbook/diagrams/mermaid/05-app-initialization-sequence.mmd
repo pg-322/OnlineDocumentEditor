@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant Boot as server.js
+    participant DB as MongoDB
+    participant Coord as coordination.js
+    participant Client as AuthContext / LoginPage
+    participant Google as Google GSI
+
+    Boot->>DB: connectDB() w:majority, journal:true
+    Boot->>Coord: coordination.init() (Standalone or Sentinel)
+    Boot->>DB: Check Version unique index (documentId, versionNumber)
+    Boot->>Boot: createHttpServer() + server.listen(PORT)
+    Note over Client,Google: Browser Cold Start
+    Client->>Boot: POST /auth/refresh (credentials:include, X-ODE-CSRF:1)
+    Boot-->>Client: 401 No session (or 200 rotated token)
+    Client->>Boot: POST /auth/nonce
+    Boot->>DB: AuthNonce.create(_id=sha256(nonce))
+    Boot-->>Client: { nonce }
+    Client->>Google: google.accounts.id.initialize({ client_id, nonce })
+    Google-->>Client: ID Token (credential)
+    Client->>Boot: POST /auth/google { idToken }
+    Boot->>DB: AuthNonce.findOneAndDelete + User upsert + Session.create
+    Boot-->>Client: Set-Cookie __Secure-ode_rt + { token (15m), user }

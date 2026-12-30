@@ -1,0 +1,41 @@
+TAP version 13
+# Subtest: comment anchors stay on the intended content through edits, deletes, embeds, reopen and collaboration
+    # Subtest: every anchor type resolves to its content after concurrent edits on both instances, and on reopen
+    ok 1 - every anchor type resolves to its content after concurrent edits on both instances, and on reopen
+      ---
+      duration_ms: 600.865019
+      type: 'test'
+      ...
+    # Subtest: edited and deleted anchored content: shrinks, extends, orphans explicitly, never re-attaches to look-alike text
+    ok 2 - edited and deleted anchored content: shrinks, extends, orphans explicitly, never re-attaches to look-alike text
+      ---
+      duration_ms: 358.690419
+      type: 'test'
+      ...
+    # Subtest: text typed at the edges is outside the comment; text typed inside extends it; server-derived anchors behave the same
+    ok 3 - text typed at the edges is outside the comment; text typed inside extends it; server-derived anchors behave the same
+      ---
+      duration_ms: 287.769242
+      type: 'test'
+      ...
+    # Subtest: after a restore (new epoch) comments are not silently re-pointed at different text
+    ok 4 - after a restore (new epoch) comments are not silently re-pointed at different text
+      ---
+      duration_ms: 782.893251
+      type: 'test'
+      ...
+    1..4
+ok 1 - comment anchors stay on the intended content through edits, deletes, embeds, reopen and collaboration
+  ---
+  duration_ms: 4853.831528
+  type: 'test'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5007.381858

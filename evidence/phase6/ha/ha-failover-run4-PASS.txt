@@ -1,0 +1,18 @@
+PASS  HA stack ready before the test (both backends /ready, coordination via Sentinel)
+PASS  create document on the replica set
+PASS  baseline: writes acknowledged  acked=22
+PASS  Sentinel reports a Redis primary (the one that will be killed)  redis1
+PASS  Sentinel promoted a replica after the primary was killed  new primary=redis2 after 6.5s
+PASS  backends become ready again on the new primary
+PASS  acknowledged writes RESUME after Redis failover  acked 22 -> 28, unacked/failed during incident=25
+PASS  old primary rejoins as a replica (Sentinel demotes it)
+PASS  replica set has one PRIMARY and two SECONDARY  [["mongo1","PRIMARY"],["mongo2","SECONDARY"],["mongo3","SECONDARY"]]
+PASS  a new MongoDB primary is elected after the primary was killed  after 11.0s
+PASS  backends ready again
+PASS  acknowledged writes RESUME after MongoDB failover  acked 66 -> 73
+PASS  killed MongoDB member rejoins the set  [["mongo1","SECONDARY"],["mongo2","SECONDARY"],["mongo3","PRIMARY"]]
+PASS  all 90 ACKNOWLEDGED writes survived both failovers exactly once  missing=0 duplicated=0 unacked-or-failed=26
+PASS  PDF export works after both failovers  status=200
+info: {"m0":"redis1"}
+# pass 15
+# fail 0

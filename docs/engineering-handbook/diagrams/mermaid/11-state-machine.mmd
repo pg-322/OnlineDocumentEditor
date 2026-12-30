@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> Joining : socket.connect -> start()
+    Joining --> Syncing : join-document ok (role, epoch)
+    Joining --> ErrorRetry : timeout / network error
+    Syncing --> Saved : yjs-sync ok & no local delta
+    Syncing --> Saving : yjs-sync ok & missing.length > 2
+    Syncing --> BlockedStale : code == stale (epoch mismatch)
+    Syncing --> BlockedRevoked : code == forbidden (onRevoked)
+    Saved --> Dirty : local edit -> outbox (30ms batch)
+    Dirty --> Saving : _flushOutbox() -> emit yjs-update
+    Saving --> Saved : ack ok & idle
+    Saving --> BlockedRevoked : code == forbidden (onForbidden)
+    Saving --> ErrorRetry : timeout / persist / rate error
+    ErrorRetry --> Syncing : backoff timer (2s, 5s, 10s, 30s) -> sync()
+    Saved --> OfflineIdle : socket disconnect (conn=offline)
+    Dirty --> OfflineDirty : socket disconnect (needsPush=true)
+    Saving --> OfflineDirty : socket disconnect (needsPush=true)
+    OfflineIdle --> Joining : socket reconnect -> start()
+    OfflineDirty --> Joining : socket reconnect -> start()
+    BlockedStale --> Joining : handleEpochChange() -> reset(newEpoch)
